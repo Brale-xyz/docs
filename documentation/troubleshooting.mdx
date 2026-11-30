@@ -93,6 +93,12 @@ Use this checklist when integrating and operating at volume.
 - Cause: [simulated Automation deposits](/api-reference/brale/simulate-automation-deposit) carry no sender or bank data, so Brale does not populate `source.payment_details`. Brale does not add it later in `GET` responses or webhooks.
 - Fix: treat `payment_details` as optional and possibly null. See [Testnet limitations](/overview/sandbox-and-testnet#simulated-deposits-do-not-include-payment_details).
 
+### IMAD or `trace_number` missing on a completed payout
+
+- Cause: Brale receives the outbound wire IMAD or ACH trace number from its bank the next day. `destination.payment_details` is usually populated the next morning, about 24 hours after the payout is sent. `transfer.completed` can arrive before then, and no webhook fires when the field is populated.
+- Fix: retrieve the transfer with [`GET /accounts/{account_id}/transfers/{transfer_id}`](/api-reference/brale/get-transfer) the next business day. Wait about one business day before contacting support. If the field is still missing after that, contact support with the transfer `id`. See [When the IMAD or trace number is available](/key-concepts/transfers#when-the-imad-or-trace-number-is-available).
+- FedNow payouts do not have an `imad` or `trace_number`.
+
 ### 422 `insufficient_balance` when the address shows enough funds
 
 - Cause: Brale checks the source address's available balance, not its onchain total. Brale subtracts transfers from that address that are still `pending` or `processing`. A block explorer, or [Get an address balance](/api-reference/brale/get-address-balance), can show more than you can spend while those transfers are in flight.

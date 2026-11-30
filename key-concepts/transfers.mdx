@@ -79,6 +79,17 @@ The object is optional and may be absent immediately after a transfer is created
   `destination.payment_details` is a response-only field. It is not accepted as input when creating a transfer. Do not confuse it with `destination.wire_memo`, which remains a request field for outbound wire transfers.
 </Note>
 
+### When the IMAD or trace number is available
+
+Brale receives the outbound wire IMAD or ACH trace number from its bank the next day. These fields are usually populated the next morning, about 24 hours after the payout is sent. They are not available when the transfer is created or when it reaches `complete`.
+
+- `transfer.completed` can arrive before `destination.payment_details` is populated. The `transfer.completed` payload does not include `payment_details`.
+- Brale does not send a webhook when `destination.payment_details` is populated.
+- To capture the IMAD or trace number, call [`GET /accounts/{account_id}/transfers/{transfer_id}`](/api-reference/brale/get-transfer) the next business day after `transfer.completed`. If the field is still absent, retry later with backoff.
+- If `imad` or `trace_number` is still missing about one business day after the payout completed, contact support with the transfer `id`.
+
+FedNow payouts do not use `imad` or `trace_number`.
+
 ### Rail fallback fields
 
 These fields appear on the payout leg when an RTP payout falls back to another rail.
@@ -682,8 +693,9 @@ curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?page[size]=50&page[
 
 - Store transfer `id`, `Idempotency-Key`, timestamps, status, and any provider references.
 - For inbound fiat-funded transfers, check `source.payment_details` to identify the sender and match payments. Wire transfers typically include `sender_name`, `sender_bank_name`, and `imad`; ACH transfers may include only a subset of these fields.
-- For outbound wire transfers, check `destination.payment_details.imad` to record the wire's IMAD for reconciliation and tracing. It may be absent immediately after the transfer is created and populated later once Brale has the underlying bank metadata.
-- For outbound ACH payouts, check `destination.payment_details.trace_number` to record the ACH trace number for reconciliation and tracing. It may be absent until the payout posts.
+- For outbound wire transfers, check `destination.payment_details.imad` to record the wire's IMAD for reconciliation and tracing. It is usually populated the next morning, about 24 hours after the wire is sent.
+- For outbound ACH payouts, check `destination.payment_details.trace_number` to record the ACH trace number for reconciliation and tracing. It is usually populated the next morning, about 24 hours after the payout is sent.
+- No webhook fires when `destination.payment_details` is populated. Retrieve the transfer the next business day after `transfer.completed` to read the IMAD or trace number. See [When the IMAD or trace number is available](#when-the-imad-or-trace-number-is-available).
 - For FedNow, correlate inbound deposits with `automation_id` and check `source.transfer_type` on each Transfer. Do not expect wire `imad` or ACH `trace_number` on FedNow legs. Payment IDs from `payment.completed` are not Transfer IDs.
 - Poll with backoff; avoid tight loops. Reuse the same `Idempotency-Key` when retrying the same logical transfer.
 - On 401, refresh the token and retry idempotently.
