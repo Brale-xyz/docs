@@ -725,9 +725,11 @@ A `failed` status means the payout failed or was returned. It does not mean a re
 
 ## Transfer Limits
 
-- Standard and Same-Day ACH transfers are generally limited to $50,000 per transaction, including deposits and payouts.
-- FedNow transfers are limited to $10,000 per transaction. The limit applies to both FedNow payouts (`destination.transfer_type: "fednow_credit"`) and FedNow-funded onramps into an [Automation](/guides/fednow-inbound).
+- Standard and Same-Day ACH payouts (`ach_credit` and `same_day_ach_credit`) do not have a standard per-transaction maximum. For ACH deposits, contact Brale to confirm the limits for your account.
+- FedNow transfers are limited to $10,000 per transaction. This is a per-transaction cap, not a daily cap. The limit applies to both FedNow payouts (`destination.transfer_type: "fednow_credit"`) and FedNow-funded onramps into an [Automation](/guides/fednow-inbound).
 - Wire transfers do not have a standard hard maximum. Wires above $3,000,000 may require additional review and processing time.
 - Stablecoin transfers do not have a standard per-transaction maximum but may be subject to account-specific controls, compliance review, available liquidity, and blockchain network constraints.
+
+Brale does not apply standard daily, weekly, or other periodic volume limits, or transaction count limits, to ACH or FedNow transfers. The limits above apply to each individual transfer.
 
 Limits may vary by account, payment rail, transaction direction, jurisdiction, and risk profile. Contact Brale before initiating a larger transfer or if you need account-specific limits.
