@@ -3,6 +3,21 @@ title: "Changelog"
 description: "The latest updates and improvements to the Brale platform."
 ---
 
+<Update label="2026-11-23" description="Week of November 23" tags={["New", "Update"]}>
+  ## FedNow on for every account
+
+  FedNow is now on for every Brale account, on mainnet and testnet. You don't need to request enablement. Existing USD Automations already accept FedNow deposits, and any bank Address whose bank participates in FedNow can add `fednow_credit` for payouts. See [FedNow](/guides/fednow).
+
+  ## Bank-only address endpoint
+
+  Register payout bank accounts with `POST /accounts/{account_id}/addresses/offchain` using the `financial-institutions:write` scope. This endpoint can't create onchain addresses, so you can issue a payout key without granting `addresses:write`. See [Create an offchain address](/api-reference/brale/create-offchain-address) and [Least-privilege payout key](/key-concepts/authentication#least-privilege-payout-key).
+
+  ## Updates
+
+  - **API scopes reference:** Authentication now lists the scope each endpoint requires. Requests with a token missing the scope return `403 Forbidden`. See [Scopes](/key-concepts/authentication#scopes).
+  - **FedNow registration failures:** If `fednow_provider_registration_failed` keeps recurring, the recipient's bank may not receive FedNow payments. Pay that recipient with `same_day_ach_credit` or `wire` instead. See [FedNow errors](/guides/fednow-outbound).
+</Update>
+
 <Update label="2026-11-16" description="Week of November 16" tags={["New", "Update"]}>
   ## Update an Automation's destination
 
