@@ -91,17 +91,23 @@ value_types
 
 # Blockchain networks
 (?i)Algorand
+(?i)Aptos
 (?i)Arbitrum
 (?i)Cardano
 (?i)Celo
+(?i)Chia
 (?i)Coreum
 (?i)Ethereum
 (?i)Hedera
 (?i)Kusama
 (?i)Polkadot
+(?i)Robinhood
 (?i)Sepolia
 (?i)solana
+(?i)Starknet
+(?i)Tx
 (?i)Vechain
+(?i)Worldchain
 (?i)Xion
 
 # Workflow and config
