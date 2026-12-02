@@ -172,6 +172,8 @@ To send the wire under your business's or your customer's verified identity inst
 
 When you retrieve the transfer, the response may include a `destination.payment_details` object containing the wire IMAD for tracing and reconciliation.
 
+The IMAD is not available when the transfer is created or when it reaches `complete`. Brale receives it from its bank the next day, so it usually appears the next morning, about 24 hours after the wire is sent. Brale does not send a webhook when the IMAD is populated. After you receive `transfer.completed`, retrieve the transfer again the next business day to read `destination.payment_details.imad`. If it is still absent, retry later with backoff. See [When the IMAD or trace number is available](/key-concepts/transfers#when-the-imad-or-trace-number-is-available).
+
 ```json title="Response"
 {
   "id": "3D1RcbwVywOGyU2HBSenljm5dhV",
@@ -202,7 +204,7 @@ When you retrieve the transfer, the response may include a `destination.payment_
 ```
 
 <Note>
-  `destination.payment_details` is response-only and is not accepted in create requests. The IMAD is assigned by the sending bank and may not be available immediately after the transfer is created — the field may be absent until Brale has the underlying bank metadata, at which point it appears on the transfer. Do not confuse this with `destination.wire_memo`, which remains a request field for outbound wires. See [Transfers — `destination.payment_details`](/key-concepts/transfers#destinationpayment_details) for the full field reference.
+  `destination.payment_details` is response-only and is not accepted in create requests. Do not confuse this with `destination.wire_memo`, which remains a request field for outbound wires. See [Transfers — `destination.payment_details`](/key-concepts/transfers#destinationpayment_details) for the full field reference.
 </Note>
 
 ### Returned outbound wires

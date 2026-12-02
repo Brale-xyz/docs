@@ -86,6 +86,8 @@ Transfer responses may include an optional `destination.payment_details` object 
 
 The object is optional and may be absent immediately after a transfer is created. For outbound wires, the IMAD is assigned by the sending bank and may not be available until after the wire has been submitted. For outbound ACH payouts, the trace number is assigned when the payout posts. Brale populates these fields later when the underlying bank metadata arrives.
 
+Brale receives the IMAD or trace number from its bank the next day, so these fields usually appear the next morning, about 24 hours after the payout is sent. `transfer.completed` can arrive before they are populated, and Brale does not send a webhook when they are. Retrieve the transfer again the next business day to read them. See [When the IMAD or trace number is available](/key-concepts/transfers#when-the-imad-or-trace-number-is-available).
+
 | Field | Type | Description |
 | :--- | :--- | :--- |
 | `imad` | string \| null | Wire IMAD / tracking identifier for the outbound wire, when available |

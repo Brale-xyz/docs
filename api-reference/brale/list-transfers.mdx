@@ -206,7 +206,7 @@ See [Transfers — `source.payment_details`](/key-concepts/transfers#sourcepayme
 
 ### `destination.payment_details`
 
-`destination.payment_details` appears when Brale has underlying payment metadata to expose for the destination leg of a transfer. This is primarily relevant for outbound wire and ACH transfers. The object is optional and may be absent immediately after a transfer is created. Brale populates it later once the wire IMAD or the ACH trace number is available.
+`destination.payment_details` appears when Brale has underlying payment metadata to expose for the destination leg of a transfer. This is primarily relevant for outbound wire and ACH transfers. The object is optional and may be absent immediately after a transfer is created. Brale populates it later once the wire IMAD or the ACH trace number is available. This is usually the next morning, about 24 hours after the payout is sent. `transfer.completed` can arrive before `payment_details` is populated, and Brale does not send a webhook when it is. See [When the IMAD or trace number is available](/key-concepts/transfers#when-the-imad-or-trace-number-is-available).
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
