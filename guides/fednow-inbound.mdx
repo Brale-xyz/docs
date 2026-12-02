@@ -146,7 +146,8 @@ Match a `payment.completed` event to a Transfer using the account (`data.account
         "value_type": "USD",
         "transfer_type": "fednow_credit",
         "payment_details": {
-          "received_at": "2026-10-15T16:02:11.514000Z"
+          "received_at": "2026-10-15T16:02:11.514000Z",
+          "uetr": "8a562c67-ca16-48ba-b074-65581be6f001"
         }
       },
       "destination": {
@@ -164,7 +165,7 @@ Match a `payment.completed` event to a Transfer using the account (`data.account
 }
 ```
 
-`payment_details` fields are optional and vary by rail. Wire fields such as `imad` and ACH fields such as `trace_number` do not apply to FedNow. When `status` is `complete`, `destination.transaction_id` is the onchain mint transaction.
+`payment_details` fields are optional and vary by rail. Wire fields such as `imad` and ACH fields such as `trace_number` do not apply to FedNow. Use `source.payment_details.uetr` to trace the deposit with your bank. When `status` is `complete`, `destination.transaction_id` is the onchain mint transaction.
 
 ## Test on testnet
 

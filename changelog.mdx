@@ -4,6 +4,10 @@ description: "The latest updates and improvements to the Brale platform."
 ---
 
 <Update label="2026-11-30" description="Week of November 30" tags={["Update"]}>
+  ## FedNow UETR on transfers
+
+  FedNow transfers now return `payment_details.uetr`, the Unique End-to-End Transaction Reference you can use to trace the payment with your bank. Inbound FedNow deposits include it on `source.payment_details`. Outbound `fednow_credit` payouts include `destination.payment_details.uetr` and `sent_at` once the payout posts. Payouts that posted before this change return `uetr: null`. See [Get a transfer](/api-reference/brale/get-transfer#fednow-transfers).
+
   ## Plaid Link application name on relink
 
   The `client_name` you send when you [create a Plaid link token](/api-reference/brale/create-plaid-link-token) is now saved on the account. `POST /accounts/{account_id}/addresses/{address_id}/update-link-token` reuses it, so Plaid Link shows your application name instead of `Brale` when users relink. You can also send `client_name` in the update link token request body to override the saved name for that request. See [Request an updated link token](/key-concepts/addresses#request-an-updated-link-token).

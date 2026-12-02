@@ -57,7 +57,7 @@ FedNow uses different identifiers depending on context. Use the value that match
 - **Cancellation.** Brale can cancel a payout only before it submits the payment to FedNow. A `processing` payout cannot be canceled, and a `pending` status does not guarantee that cancellation is still possible.
 - **Returns.** Cancellation is different from a return after settlement. Do not assume a settled payout is refunded automatically.
 - **Rail fallback.** Do not assume Brale moves a FedNow payout to another rail. Read `destination.transfer_type` on the Transfer. When `payment_details.original_transfer_type`, `fallback_reason`, `fallback_reason_code`, or `fallback_at` are present, the payment was sent on a different rail than requested.
-- **Metadata.** Wire-only fields such as `wire_memo` and `payment_details.imad` do not apply to FedNow. Read only the `payment_details` fields that are present on the response.
+- **Metadata.** Wire-only fields such as `wire_memo` and `payment_details.imad` do not apply to FedNow. FedNow legs carry `payment_details.uetr` for tracing the payment with your bank. Read only the `payment_details` fields that are present on the response.
 
 ## FedNow errors
 
