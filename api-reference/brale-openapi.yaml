@@ -522,12 +522,13 @@ components:
       description: >-
         Underlying payment metadata for a transfer leg. Response-only. Appears on
         `source.payment_details` for inbound fiat-funded transfers (wire, ACH, and
-        FedNow) and on `destination.payment_details` for outbound wire and ACH
-        transfers.
+        FedNow) and on `destination.payment_details` for outbound wire, ACH, and
+        FedNow transfers.
         Optional and may be absent depending on the rail and on whether the
         underlying bank metadata is available yet. Fields are rail-specific. For
-        example, `imad` applies only to wires and `trace_number` only to ACH. Do not
-        expect wire or ACH identifiers on `fednow_credit` legs.
+        example, `imad` applies only to wires, `trace_number` only to ACH, and
+        `uetr` to FedNow. Do not expect wire or ACH identifiers on `fednow_credit`
+        legs.
       properties:
         received_at:
           type: string
@@ -575,13 +576,26 @@ components:
             `destination.payment_details` for outbound ACH transfers (`ach_credit` and
             `same_day_ach_credit`) once the trace number is assigned.
           example: '021000029876543'
+        uetr:
+          type: string
+          nullable: true
+          description: >-
+            FedNow Unique End-to-End Transaction Reference (UETR), when available. Use
+            it to trace a FedNow payment with your bank. Appears on
+            `source.payment_details` for inbound FedNow deposits and on
+            `destination.payment_details` for outbound FedNow payouts
+            (`fednow_credit`) once the payout posts. The UETR traces the payment; it
+            does not confirm settlement. FedNow payouts that posted before this field
+            was introduced return `null`.
+          example: 8a562c67-ca16-48ba-b074-65581be6f001
         sent_at:
           type: string
           format: date-time
           nullable: true
           description: >-
             When the outbound payment was sent, when available. Appears on
-            `destination.payment_details` for outbound wire and ACH transfers.
+            `destination.payment_details` for outbound wire, ACH, and FedNow
+            transfers.
           example: '2026-04-07T00:04:58.000000Z'
         original_transfer_type:
           type: string
