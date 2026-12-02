@@ -1973,8 +1973,12 @@ components:
           default: Brale
           description: Application name displayed to users in Plaid Link. Defaults
             to `Brale` when omitted. Values longer than 30 characters return a validation
-            error. This value changes the displayed application name only. It does
-            not change logos, colors, or ACH bank statement descriptors.
+            error. When Brale creates the link token, Brale saves the provided name
+            on the account. Update link tokens reuse the saved name, so Plaid Link
+            shows the same name when users relink. Omitting `client_name` or sending
+            a blank value does not change the saved name. This value changes the
+            displayed application name only. It does not change logos, colors, or
+            ACH bank statement descriptors.
           example: Rhythmic
     LinkTokenResponse:
       type: object
