@@ -3,6 +3,12 @@ title: "Changelog"
 description: "The latest updates and improvements to the Brale platform."
 ---
 
+<Update label="2026-11-30" description="Week of November 30" tags={["Update"]}>
+  ## Plaid Link application name on relink
+
+  The `client_name` you send when you [create a Plaid link token](/api-reference/brale/create-plaid-link-token) is now saved on the account. `POST /accounts/{account_id}/addresses/{address_id}/update-link-token` reuses it, so Plaid Link shows your application name instead of `Brale` when users relink. You can also send `client_name` in the update link token request body to override the saved name for that request. See [Request an updated link token](/key-concepts/addresses#request-an-updated-link-token).
+</Update>
+
 <Update label="2026-11-16" description="Week of November 16" tags={["New", "Update"]}>
   ## Update an Automation's destination
 
