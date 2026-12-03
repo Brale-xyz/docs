@@ -529,6 +529,10 @@ components:
         example, `imad` applies only to wires, `trace_number` only to ACH, and
         `uetr` to FedNow. Do not expect wire or ACH identifiers on `fednow_credit`
         legs.
+        For outbound wire and ACH payouts, Brale sends the
+        `transfer.payment_details_updated` webhook when the wire IMAD or ACH trace
+        number becomes available, and again if a wire's OMAD becomes available
+        later. The webhook's `destination.payment_details` matches this object.
       properties:
         received_at:
           type: string
