@@ -120,7 +120,7 @@ Brale creates the Transfer automatically. Track it with webhooks, polling, or bo
 | `transfer.completed` | The Transfer reached `complete`. The stablecoins were minted to the destination. |
 | `transfer.failed` / `transfer.canceled` | The Transfer did not complete. Inspect `failure` when present. |
 
-Deliveries are at-least-once and can arrive in any order. Deduplicate on the envelope `id` (or the `idempotency-key` delivery header), and use `data.account_id` to attribute events to a managed account. Retrieve the Transfer for its current state instead of relying on event order. See [Webhook events](/webhooks/webhook-events).
+Deliveries are at-least-once and can arrive in any order. Deduplicate on the event `id` and `type` together (see the [event envelope](/webhooks/webhook-events#event-envelope)), and use `data.account_id` to attribute events to a managed account. Retrieve the Transfer for its current state instead of relying on event order. See [Webhook events](/webhooks/webhook-events).
 
 ### Find the Transfer
 
