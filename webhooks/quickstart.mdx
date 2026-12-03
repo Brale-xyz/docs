@@ -133,7 +133,7 @@ content-type: application/json
 Notes:
 
 - Header names may appear with different capitalization depending on your framework/server. Treat them as case-insensitive.
-- The `Idempotency-Key` you send to the management API is **not** the same concept as the `idempotency-key` header Brale sends with each webhook delivery. Use the webhook event `id` and/or the webhook `idempotency-key` header for deduplication.
+- The `Idempotency-Key` you send to the management API is **not** the same concept as the `idempotency-key` header Brale sends with each webhook delivery. Deduplicate on the event `id` and `type` together. See the [event envelope](/webhooks/webhook-events#event-envelope).
 
 Verification steps:
 
@@ -158,9 +158,6 @@ Verify signature → record event id → acknowledge 200 → process async
 
 Webhook deliveries are at-least-once. Your endpoint may receive the same event more than once.
 
-Deduplicate using:
-
-- The envelope `id`
-- The `idempotency-key` header
+Deduplicate on the event `id` and `type` together. See the [event envelope](/webhooks/webhook-events#event-envelope).
 
 Process each logical event once.

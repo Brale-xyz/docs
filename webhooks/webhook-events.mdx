@@ -21,10 +21,10 @@ All webhook events use a JSON envelope:
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `id` | string | Stable event identifier (the event ID). Use this for deduplication. This is not the same as `data.id`. |
+| `id` | string | Event identifier. It identifies the event together with `type`. It can equal `data.id`, and several event types for one resource can share the same `id`. Deduplicate on `id` and `type` together. Do not parse `id` or rely on its format. |
 | `type` | string | Event type, such as `transfer.completed`. |
 | `created` | string | UTC timestamp when the event was created. |
-| `data` | object | Event-specific payload. `data.id` is the resource ID (e.g., transfer ID or payment ID), which may differ from the event `id`. |
+| `data` | object | Event-specific payload. `data.id` is the resource ID (e.g., transfer ID or payment ID). It can equal the event `id`. |
 
 ## Managing accounts and event fan-in
 
@@ -76,7 +76,7 @@ Example:
 
 ```json
 {
-  "id": "36KkY9pF34Qy6nB3Wwd25rq4f5z",
+  "id": "36Kr3QA7YeEEBY3ABp3e2zS8iq9",
   "type": "transfer.created",
   "created": "2026-04-29T23:30:00.000000Z",
   "data": {
@@ -108,7 +108,7 @@ Example:
 
 ```json
 {
-  "id": "36Ky7AjzQHb6BAEcn6zJ4A3DdvH",
+  "id": "36KyrNktBXtnjfObINf5AjxvUlK",
   "type": "transfer.completed",
   "created": "2026-04-29T23:30:00.000000Z",
   "data": {
@@ -145,7 +145,7 @@ Example:
 
 ```json
 {
-  "id": "36KsiC47wqaMl9Xvq2ZG4MzAOUQ",
+  "id": "36KklImCvBPt4R5YhuIG43KIjFA",
   "type": "transfer.failed",
   "created": "2026-04-29T23:30:00.000000Z",
   "data": {
@@ -189,7 +189,7 @@ Example (illustrative, not an observed production payload):
 
 ```json
 {
-  "id": "36KHQsiJoUGm1YtmaD7v3dNi8Lf",
+  "id": "36KppWTv5aspzhU8QrTzhJqmHUo",
   "type": "transfer.failed",
   "created": "2026-10-06T18:30:05.000000Z",
   "data": {
@@ -223,6 +223,7 @@ How to handle it:
 - `transfer.failed` confirms that the payout failed or was returned. It does not confirm that stablecoins were refunded or that refunded funds are available.
 - Track payout state, return classification, and any refund credit separately. Not every failed or returned payout is refunded. Use [`transfer.refunding`](#transfer-refunding) and [`transfer.refunded`](#transfer-refunded) to track a refund.
 - Do not assume event ordering. Retrieve the [latest transfer](/api-reference/brale/get-transfer) when you need to reconcile its current state.
+- `transfer.completed` and the later `transfer.failed` share the same `id`, so a handler that deduplicates on `id` alone drops the return. Deduplicate on `id` and `type` together.
 
 ## `transfer.payment_details_updated`
 
@@ -410,7 +411,7 @@ async function handleRefundEvent(event) {
   // Signature already verified against the raw request body.
 
   // Process idempotently: skip events you have already handled.
-  // Key on id and type. Both refund events for a transfer share the same id.
+  // Key on id and type. All transfer.* events for a transfer share the same id.
   if (await alreadyProcessed(event.id, event.type)) return;
 
   if (event.type === "transfer.refunding") {
@@ -429,7 +430,7 @@ async function handleRefundEvent(event) {
 How to handle them:
 
 - [Verify the signature](/webhooks/signatures) before you process the event.
-- Deduplicate on the event `id` and `type` together. Brale can deliver the same event more than once, and `transfer.refunding` and `transfer.refunded` for the same transfer share the same `id`.
+- Deduplicate on the event `id` and `type` together. Brale can deliver the same event more than once, and all `transfer.*` events for a transfer share the same `id`.
 - Do not assume delivery order. Never move a refund you recorded as complete back to in progress.
 - Retrieve the latest transfer to reconcile when events arrive out of order or you are unsure of the current state.
 
@@ -477,7 +478,7 @@ Example:
 
 ```json
 {
-  "id": "36K6uEp3c4dsa7lC360A9y6YnD1",
+  "id": "36K4TdDo9EgZmCnu77Svtuuj596",
   "type": "transfer.canceled",
   "created": "2026-04-29T23:30:00.000000Z",
   "data": {
