@@ -35,7 +35,7 @@ If your integration uses [managed accounts](/guides/managed-accounts) or [indivi
 
 This is derived from the subscription's owner. There is no scope parameter to set when creating the subscription.
 
-To attribute an event to the correct managed account, read `data.account_id` from the payload. It is present on `payment.completed`, `address.created`, `address.ready`, `transfer.created`, `transfer.failed`, `transfer.refunding`, and `transfer.refunded`, in addition to the `account.verification.*` events that already carry it.
+To attribute an event to the correct managed account, read `data.account_id` from the payload. It is present on `payment.completed`, `address.created`, `address.ready`, `transfer.created`, `transfer.failed`, `transfer.payment_details_updated`, `transfer.refunding`, and `transfer.refunded`, in addition to the `account.verification.*` events that already carry it.
 
 Your handler should branch on `type`.
 
@@ -46,6 +46,9 @@ switch (event.type) {
     break;
   case "transfer.failed":
     await handleTransferFailed(event.data);
+    break;
+  case "transfer.payment_details_updated":
+    await handlePaymentDetailsUpdated(event);
     break;
   case "transfer.refunding":
   case "transfer.refunded":
@@ -220,6 +223,69 @@ How to handle it:
 - `transfer.failed` confirms that the payout failed or was returned. It does not confirm that stablecoins were refunded or that refunded funds are available.
 - Track payout state, return classification, and any refund credit separately. Not every failed or returned payout is refunded. Use [`transfer.refunding`](#transfer-refunding) and [`transfer.refunded`](#transfer-refunded) to track a refund.
 - Do not assume event ordering. Retrieve the [latest transfer](/api-reference/brale/get-transfer) when you need to reconcile its current state.
+
+## `transfer.payment_details_updated`
+
+Emitted when the bank reference for an outbound wire or ACH payout becomes available. Use the reference to trace the payout with your bank.
+
+The IMAD, OMAD, and trace number often arrive after the payout completes, so [`transfer.completed`](#transfer-completed) does not carry them. This event delivers them without polling [Get a transfer](/api-reference/brale/get-transfer).
+
+| Payout rail | When Brale sends the event |
+| --- | --- |
+| Wire (`wire`) | When the IMAD is first available. If the OMAD becomes available later, Brale sends the event again with a different event `id`. An OMAD that is available before the IMAD is included in the first event. |
+| ACH (`ach_credit`, `same_day_ach_credit`) | Once, when the trace number is first available. |
+
+A wire payout produces this event at most twice. An ACH payout produces it once. Brale does not send this event for FedNow payouts. Use `destination.payment_details.uetr` from [Get a transfer](/api-reference/brale/get-transfer#fednow-transfers) instead.
+
+Example (wire, illustrative):
+
+```json
+{
+  "id": "36KppWTv5aspzhU8QrTzhJqmHUo:payment_details:omad",
+  "type": "transfer.payment_details_updated",
+  "created": "2026-12-03T19:31:06.000000Z",
+  "data": {
+    "id": "36KppWTv5aspzhU8QrTzhJqmHUo",
+    "account_id": "3Ar9BnQCKIrB3SYjKGBzCtFs6XL",
+    "status": "complete",
+    "kind": "burn",
+    "amount": {
+      "value": "100.00",
+      "currency": "USD"
+    },
+    "source": {
+      "value_type": "SBC",
+      "transfer_type": "base",
+      "address_id": "2VZvtmVc2j3gQ80CTlcuQXbGrwC"
+    },
+    "destination": {
+      "value_type": "USD",
+      "transfer_type": "wire",
+      "address_id": "2VZw1Kq9YdPz3hL0mN5sR8tUvXa",
+      "payment_details": {
+        "imad": "20261203XOIZJDPP953495",
+        "omad": "20261203QMGFT015001234",
+        "trace_number": null,
+        "uetr": null,
+        "sent_at": "2026-12-03T19:30:58.000000Z"
+      }
+    }
+  }
+}
+```
+
+Notes:
+
+- The event `id` is the transfer ID with a `:payment_details` suffix. When the payload includes the wire OMAD, the suffix is `:payment_details:omad`. The two events for one wire have different `id` values, so deduplicating on `id` keeps both.
+- `data.id` is the transfer ID without a suffix. It matches the `data.id` on the other `transfer.*` events for the same transfer.
+- `data.destination.payment_details` has the same fields and values as `destination.payment_details` from [Get a transfer](/api-reference/brale/get-transfer). See [`destination.payment_details`](/key-concepts/transfers#destinationpayment_details).
+- `data.status` is the transfer's current status when Brale builds the event.
+- `created` is the time the payment details were last updated.
+- Delivery order is not guaranteed. When the reference is available as the payout completes, you can receive this event before `transfer.completed`.
+- Only this event includes `destination.payment_details`. Other `transfer.*` payloads are unchanged.
+- Testnet offramps do not create a bank payout, so they never produce this event.
+- Subscriptions that use the `transfer.*` wildcard receive this event automatically. Subscriptions that list event types by name must add `transfer.payment_details_updated`.
+- Additional fields may be present as the transfer schema evolves. Your integration should ignore unknown fields.
 
 ## Refund events
 

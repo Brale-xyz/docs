@@ -70,6 +70,8 @@ The object is optional and may not be present on every transfer. Wire transfers 
 
 The object is optional and may be absent immediately after a transfer is created. For outbound wires, the IMAD is assigned by the sending bank and may not be available until after the wire has been submitted. For outbound ACH payouts, the trace number is assigned when the payout posts. For outbound FedNow payouts, the UETR is available once the payout posts. Brale populates `destination.payment_details` later when the underlying bank metadata arrives.
 
+To be notified when a wire IMAD, wire OMAD, or ACH trace number arrives, subscribe to [`transfer.payment_details_updated`](/webhooks/webhook-events#transferpayment_details_updated). Its `data.destination.payment_details` matches this object.
+
 | Field | Type | Description |
 | :--- | :--- | :--- |
 | `imad` | string \| null | Wire IMAD / tracking identifier for the outbound wire, when available |
@@ -83,7 +85,7 @@ The object is optional and may be absent immediately after a transfer is created
 
 ### Rail fallback fields
 
-These fields appear on the payout leg when an RTP payout falls back to another rail.
+These fields appear on the payout leg when an RTP payout falls back to another rail. `payment_details` also carries the rail references of the replacement payout, such as `trace_number` and `sent_at` for an ACH fallback, once they are available.
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
