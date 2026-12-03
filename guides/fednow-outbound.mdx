@@ -188,7 +188,7 @@ Track the Transfer until it reaches `complete`, `canceled`, or `failed`:
 - Or poll `GET /accounts/{account_id}/transfers/36JqTB7hN3pQe5ZuWv0XkLr2sGc` with exponential backoff.
 - To list payouts to a recipient, call `GET /accounts/{account_id}/transfers?address_id=<recipient_bank_address_id>` and check `destination.transfer_type`. The `transfer_type` query parameter filters by blockchain only and does not accept `fednow_credit`.
 
-Webhook deliveries are at-least-once and unordered. Deduplicate on the envelope `id`, and retrieve the Transfer when you need its current state.
+Webhook deliveries are at-least-once and unordered. Deduplicate on the event `id` and `type` together (see the [event envelope](/webhooks/webhook-events#event-envelope)), and retrieve the Transfer when you need its current state.
 
 Once the payout posts, `GET` the Transfer and read `destination.payment_details.uetr`. The UETR (Unique End-to-End Transaction Reference) is the reference you and the recipient's bank use to trace the FedNow payment. It traces the payment and does not confirm settlement. `transfer.*` webhook payloads do not include `uetr`. `destination.payment_details.sent_at` records when the payout was sent.
 

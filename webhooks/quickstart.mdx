@@ -151,7 +151,7 @@ Return any `2xx` response after verification and safe receipt.
 If processing takes longer, acknowledge quickly and process asynchronously.
 
 ```
-Verify signature → record event id → acknowledge 200 → process async
+Verify signature → record event id and type → acknowledge 200 → process async
 ```
 
 ## 7. Deduplicate events

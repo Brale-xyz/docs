@@ -106,7 +106,7 @@ app.post(
     const event = JSON.parse(rawBody.toString("utf8"));
 
     // Deduplicate before applying side effects.
-    // await ensureNotProcessed(event.id);
+    // await ensureNotProcessed(event.id, event.type);
 
     // Process event...
     return res.status(200).json({ ok: true });

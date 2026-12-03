@@ -411,7 +411,8 @@ async function handleRefundEvent(event) {
   // Signature already verified against the raw request body.
 
   // Process idempotently: skip events you have already handled.
-  // Key on id and type. All transfer.* events for a transfer share the same id.
+  // Key on id and type. Every transfer.* event for a transfer except
+  // transfer.payment_details_updated shares the same id.
   if (await alreadyProcessed(event.id, event.type)) return;
 
   if (event.type === "transfer.refunding") {
@@ -430,7 +431,7 @@ async function handleRefundEvent(event) {
 How to handle them:
 
 - [Verify the signature](/webhooks/signatures) before you process the event.
-- Deduplicate on the event `id` and `type` together. Brale can deliver the same event more than once, and all `transfer.*` events for a transfer share the same `id`.
+- Deduplicate on the event `id` and `type` together. Brale can deliver the same event more than once, and every `transfer.*` event for a transfer except `transfer.payment_details_updated` shares the same `id`.
 - Do not assume delivery order. Never move a refund you recorded as complete back to in progress.
 - Retrieve the latest transfer to reconcile when events arrive out of order or you are unsure of the current state.
 
