@@ -201,6 +201,7 @@ Wire transfers typically include the full set of fields. ACH transfers may inclu
 | `payment_reference` | string \| null | Sender-provided payment reference or memo, when available. For inbound wires, Brale may also populate this field from "Instruction for Creditor Agent," which some banks label "Message to receiving bank." This fallback is used only when no existing memo, Originator-to-Beneficiary Information (OBI), or remittance reference is available. Existing reference precedence is preserved. |
 | `imad` | string \| null | Wire IMAD / tracking identifier, when available |
 | `trace_number` | string \| null | ACH trace identifier for the underlying payment, when available. Primarily relevant for inbound ACH-funded transfers. |
+| `uetr` | string \| null | FedNow Unique End-to-End Transaction Reference (UETR) for inbound FedNow deposits, when available. Use it to trace the payment with your bank. |
 
 See [Transfers — `source.payment_details`](/key-concepts/transfers#sourcepayment_details) for full details.
 
@@ -212,6 +213,7 @@ See [Transfers — `source.payment_details`](/key-concepts/transfers#sourcepayme
 | :--- | :--- | :--- |
 | `imad` | string \| null | Wire IMAD / tracking identifier for the outbound wire, when available |
 | `trace_number` | string \| null | ACH trace number for the outbound ACH payout (`ach_credit` or `same_day_ach_credit`), when available |
-| `sent_at` | string (date-time) \| null | When the outbound wire or ACH payout was sent, when available |
+| `uetr` | string \| null | FedNow Unique End-to-End Transaction Reference (UETR) for the outbound FedNow payout (`fednow_credit`), when available |
+| `sent_at` | string (date-time) \| null | When the outbound wire, ACH, or FedNow payout was sent, when available |
 
 See [Transfers — `destination.payment_details`](/key-concepts/transfers#destinationpayment_details) for full details.

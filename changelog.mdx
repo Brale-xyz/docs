@@ -3,6 +3,22 @@ title: "Changelog"
 description: "The latest updates and improvements to the Brale platform."
 ---
 
+<Update label="2026-11-30" description="Week of November 30" tags={["New", "Update"]}>
+  ## Payout payment details webhook
+
+  Brale now sends `transfer.payment_details_updated` when an outbound wire's IMAD or an outbound ACH payout's trace number becomes available. You no longer need to poll `GET /transfers/{id}` for the bank reference. `data.destination.payment_details` matches the transfer's `destination.payment_details`.
+
+  An ACH payout sends the event once. A wire whose OMAD arrives after its IMAD sends it a second time. The event `id` is the transfer ID with a `:payment_details` suffix, or `:payment_details:omad` when the payload includes the OMAD, so deduplicating on `id` keeps both. `data.id` is the transfer ID. Subscriptions to `transfer.*` receive the event automatically. Other `transfer.*` payloads are unchanged. See [`transfer.payment_details_updated`](/webhooks/webhook-events#transferpayment_details_updated).
+
+  ## FedNow UETR on transfers
+
+  FedNow transfers now return `payment_details.uetr`, the Unique End-to-End Transaction Reference you can use to trace the payment with your bank. Inbound FedNow deposits include it on `source.payment_details`. Outbound `fednow_credit` payouts include `destination.payment_details.uetr` and `sent_at` once the payout posts. Payouts that posted before this change return `uetr: null`. See [Get a transfer](/api-reference/brale/get-transfer#fednow-transfers).
+
+  ## Plaid Link application name on relink
+
+  The `client_name` you send when you [create a Plaid link token](/api-reference/brale/create-plaid-link-token) is now saved on the account. `POST /accounts/{account_id}/addresses/{address_id}/update-link-token` reuses it, so Plaid Link shows your application name instead of `Brale` when users relink. You can also send `client_name` in the update link token request body to override the saved name for that request. See [Request an updated link token](/key-concepts/addresses#request-an-updated-link-token).
+</Update>
+
 <Update label="2026-11-16" description="Week of November 16" tags={["New", "Update"]}>
   ## Update an Automation's destination
 

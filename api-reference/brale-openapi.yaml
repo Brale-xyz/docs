@@ -522,12 +522,17 @@ components:
       description: >-
         Underlying payment metadata for a transfer leg. Response-only. Appears on
         `source.payment_details` for inbound fiat-funded transfers (wire, ACH, and
-        FedNow) and on `destination.payment_details` for outbound wire and ACH
-        transfers.
+        FedNow) and on `destination.payment_details` for outbound wire, ACH, and
+        FedNow transfers.
         Optional and may be absent depending on the rail and on whether the
         underlying bank metadata is available yet. Fields are rail-specific. For
-        example, `imad` applies only to wires and `trace_number` only to ACH. Do not
-        expect wire or ACH identifiers on `fednow_credit` legs.
+        example, `imad` applies only to wires, `trace_number` only to ACH, and
+        `uetr` to FedNow. Do not expect wire or ACH identifiers on `fednow_credit`
+        legs.
+        For outbound wire and ACH payouts, Brale sends the
+        `transfer.payment_details_updated` webhook when the wire IMAD or ACH trace
+        number becomes available, and again if a wire's OMAD becomes available
+        later. The webhook's `destination.payment_details` matches this object.
       properties:
         received_at:
           type: string
@@ -575,13 +580,26 @@ components:
             `destination.payment_details` for outbound ACH transfers (`ach_credit` and
             `same_day_ach_credit`) once the trace number is assigned.
           example: '021000029876543'
+        uetr:
+          type: string
+          nullable: true
+          description: >-
+            FedNow Unique End-to-End Transaction Reference (UETR), when available. Use
+            it to trace a FedNow payment with your bank. Appears on
+            `source.payment_details` for inbound FedNow deposits and on
+            `destination.payment_details` for outbound FedNow payouts
+            (`fednow_credit`) once the payout posts. The UETR traces the payment; it
+            does not confirm settlement. FedNow payouts that posted before this field
+            was introduced return `null`.
+          example: 8a562c67-ca16-48ba-b074-65581be6f001
         sent_at:
           type: string
           format: date-time
           nullable: true
           description: >-
             When the outbound payment was sent, when available. Appears on
-            `destination.payment_details` for outbound wire and ACH transfers.
+            `destination.payment_details` for outbound wire, ACH, and FedNow
+            transfers.
           example: '2026-04-07T00:04:58.000000Z'
         original_transfer_type:
           type: string
@@ -1976,8 +1994,12 @@ components:
           default: Brale
           description: Application name displayed to users in Plaid Link. Defaults
             to `Brale` when omitted. Values longer than 30 characters return a validation
-            error. This value changes the displayed application name only. It does
-            not change logos, colors, or ACH bank statement descriptors.
+            error. When Brale creates the link token, Brale saves the provided name
+            on the account. Update link tokens reuse the saved name, so Plaid Link
+            shows the same name when users relink. Omitting `client_name` or sending
+            a blank value does not change the saved name. This value changes the
+            displayed application name only. It does not change logos, colors, or
+            ACH bank statement descriptors.
           example: Rhythmic
     LinkTokenResponse:
       type: object
