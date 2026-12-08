@@ -305,6 +305,8 @@ After the refund starts, the transfer's status is `refunding` and then `refunded
 
 A failed or returned payout is not automatically followed by a refund. Do not wait for `transfer.refunding` or `transfer.refunded` after every `transfer.failed`.
 
+To test this sequence on testnet, use [Simulate a transfer return](/api-reference/brale/simulate-transfer-return) on an ACH or wire payout. Return the payout without a refund first, then call again with `refund: true`. A single call with `refund: true` sends `transfer.refunding` and `transfer.refunded`, but not `transfer.failed`.
+
 Subscriptions that use the `transfer.*` wildcard already receive both refund events. Subscriptions that list event types by name receive them only after you add `transfer.refunding` and `transfer.refunded`. See [Subscribe to refund events](/webhooks/subscription-api-reference#subscribe-to-refund-events).
 
 ### `transfer.refunding`
