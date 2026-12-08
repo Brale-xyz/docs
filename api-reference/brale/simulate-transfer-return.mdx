@@ -1,0 +1,185 @@
+---
+title: 'Simulate a transfer return'
+description: 'Simulate the receiving bank returning a testnet ACH or wire payout, with an optional refund, to test transfer.failed, transfer.refunding, and transfer.refunded handling.'
+openapi: '/api-reference/brale-openapi.yaml POST /accounts/{account_id}/transfers/{transfer_id}/simulations/returns'
+---
+
+Testnet payouts do not reach a real bank, so they are never returned. Use this endpoint to simulate the receiving bank returning a testnet ACH or wire payout. The Transfer moves to `failed` with the same [`failure`](/api-reference/brale/get-transfer#failure) object as a production return, and Brale sends `transfer.failed`. With `refund: true`, Brale also mints the stablecoin back to the address it was burned from. Brale does not contact a bank, and no real fiat moves.
+
+**POST** `https://api.brale.xyz/accounts/{account_id}/transfers/{transfer_id}/simulations/returns`
+
+Required scopes: `transfers:write` and `network:testnet`
+
+<Note>
+  This endpoint is available only with testnet credentials. The Transfer must be a testnet ACH or wire payout (stablecoin to fiat) that belongs to the account in the path, and its burn must be complete.
+</Note>
+
+## Path parameters
+
+| Parameter | Type | Required | Description |
+| :-------- | :--- | :------- | :---------- |
+| `account_id` | string (KSUID) | Yes | The account that owns the Transfer. |
+| `transfer_id` | string (KSUID) | Yes | The testnet ACH or wire payout to return. |
+
+## Headers
+
+| Header | Required | Description |
+| :----- | :------- | :---------- |
+| `Authorization` | Yes | `Bearer <token>` from testnet API credentials. |
+| `Idempotency-Key` | Yes | A unique key for this simulated return. See [Idempotency](#idempotency). |
+
+## Request body
+
+The request body is optional. It accepts only the fields below. Brale rejects additional properties.
+
+| Field | Type | Required | Description |
+| :---- | :--- | :------- | :---------- |
+| `code` | string | No | Return code to simulate. It must be valid for the payout's rail. Without a code, ACH payouts use `R03` and wire payouts use `AC04`. See [Return codes](#return-codes). |
+| `refund` | boolean | No | Defaults to `false`. When `true`, Brale also refunds the payout. The Transfer becomes `refunding`, and then `refunded` when the refund mint completes. See [Webhooks](#webhooks). |
+
+### Return codes
+
+| Rail | Accepted codes | Default |
+| :--- | :------------- | :------ |
+| ACH (`ach_credit`, `same_day_ach_credit`) | `R02`, `R03`, `R04`, `R05`, `R07`, `R08`, `R09`, `R10`, `R11`, `R12`, `R13`, `R14`, `R15`, `R16`, `R17`, `R20`, `R22`, `R23`, `R29` | `R03` |
+| Wire (`wire`) | `AC01`, `AC03`, `AC04`, `AC06` | `AC04` |
+
+`R01` is not accepted. In production, `R01` is a retriable return that leaves the Transfer `processing` without `transfer.failed`.
+
+## Examples
+
+<CodeGroup>
+
+```bash Default code
+curl --request POST \
+  --url "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers/${TRANSFER_ID}/simulations/returns" \
+  --header "Authorization: Bearer ${AUTH_TOKEN}" \
+  --header "Content-Type: application/json" \
+  --header "Idempotency-Key: $(uuidgen)" \
+  --data '{}'
+```
+
+```bash ACH code
+curl --request POST \
+  --url "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers/${TRANSFER_ID}/simulations/returns" \
+  --header "Authorization: Bearer ${AUTH_TOKEN}" \
+  --header "Content-Type: application/json" \
+  --header "Idempotency-Key: $(uuidgen)" \
+  --data '{ "code": "R02" }'
+```
+
+```bash Return and refund
+curl --request POST \
+  --url "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers/${TRANSFER_ID}/simulations/returns" \
+  --header "Authorization: Bearer ${AUTH_TOKEN}" \
+  --header "Content-Type: application/json" \
+  --header "Idempotency-Key: $(uuidgen)" \
+  --data '{ "refund": true }'
+```
+
+</CodeGroup>
+
+## Response
+
+### 202 Accepted
+
+Returns the standard [Transfer](/key-concepts/transfers) representation with the same Transfer ID. `status` is `failed`, or `refunding` when `refund` is `true`. [Get a transfer](/api-reference/brale/get-transfer) returns the same `failure` object.
+
+```json Response (ACH, code R02)
+{
+  "id": "36KppWTv5aspzhU8QrTzhJqmHUo",
+  "status": "failed",
+  "failure": {
+    "type": "ach_return",
+    "retriable": false,
+    "occurred_at": "2026-12-08T18:30:00.000000Z",
+    "ach_return": {
+      "code": "R02",
+      "reason": "Account Closed",
+      "category": "administrative"
+    },
+    "wire_return": null,
+    "fednow_return": null
+  },
+  "amount": {
+    "value": "10.00",
+    "currency": "USD"
+  },
+  "source": {
+    "address_id": "2VcUIonJeVQzFoBuC7LdFT0dRe4",
+    "value_type": "SBC",
+    "transfer_type": "base_sepolia"
+  },
+  "destination": {
+    "address_id": "2VcUIonJeVQzFoBuC7LdFT0dRe5",
+    "value_type": "USD",
+    "transfer_type": "ach_credit"
+  },
+  "note": null,
+  "created_at": "2026-12-08T18:00:00.000000Z",
+  "updated_at": "2026-12-08T18:30:00.000000Z"
+}
+```
+
+```json Response (wire, default code)
+{
+  "id": "36KppWTv5aspzhU8QrTzhJqmHUo",
+  "status": "failed",
+  "failure": {
+    "type": "wire_return",
+    "retriable": false,
+    "occurred_at": "2026-12-08T18:30:00.000000Z",
+    "ach_return": null,
+    "wire_return": {
+      "code": "AC04",
+      "reason": "Closed Account Number"
+    },
+    "fednow_return": null
+  }
+}
+```
+
+The wire example shows only the fields that differ from the ACH example.
+
+## Errors
+
+| Status | `type` | When |
+| :----- | :----- | :--- |
+| `400` | `invalid_return_code` | `code` is not accepted for the payout's rail, for example `R01` or a wire code on an ACH payout. `detail` is `Invalid return code for this transfer's rail`. |
+| `400` | Schema validation error | The body includes an unknown field, or `refund` is not a boolean. |
+| `401` | | Missing or invalid bearer token. |
+| `403` | | The credentials do not include `network:testnet` or `transfers:write`. Mainnet API keys receive this response. |
+| `404` | | The account or Transfer was not found, or the Transfer does not belong to the account in the path. |
+| `422` | `mainnet_transfer` | The Transfer is on a mainnet chain. `detail` is `Return simulation is only available for testnet transfers`. |
+| `422` | `not_a_fiat_payout` | The Transfer is not an ACH or wire payout. `detail` is `Return simulation is only available for ACH and wire payouts`. |
+| `422` | `transfer_not_returnable` | The burn is not complete yet, or the payout was already returned, canceled, or refunded. `detail` is `Transfer cannot be returned in its current status`. |
+| `422` | `transfer_not_returnable` | The payout has no simulated payment, for example an older testnet transfer or a FedNow payout. `detail` is `Return simulation is not available for this transfer. Create a new testnet ACH or wire payout.` |
+| `422` | `transfer_not_returnable` | `refund` is `true` and the source address was archived. `detail` is `The refund cannot be sent because the source address is no longer active. Return the transfer without a refund.` |
+| `422` | | The `Idempotency-Key` was already used with a different request body or URI. |
+
+When Brale returns `invalid_return_code`, it does not also check whether the Transfer can be returned. When a request fails, the Transfer does not change.
+
+## Idempotency
+
+`Idempotency-Key` is required, as on every `POST` request. See [Idempotency](/key-concepts/idempotency).
+
+- Retry with the same key and the same body to get the cached `202` response. The retry does not return or refund the payout again.
+- Reusing a key with a different body or URI returns `422`.
+- A request rejected with `transfer_not_returnable` because the burn was not complete can be retried with the same key after the burn completes.
+
+## Webhooks
+
+Brale emits the normal [transfer webhook events](/webhooks/webhook-events). There is no simulation-specific webhook type.
+
+| Request | Transfer status | Events |
+| :------ | :-------------- | :----- |
+| No `refund`, or `refund: false` | `failed` | [`transfer.failed`](/webhooks/webhook-events#transfer-failed) once. |
+| `refund: true` on a payout that was not returned yet | `refunding`, then `refunded` | [`transfer.refunding`](/webhooks/webhook-events#transfer-refunding) once, then [`transfer.refunded`](/webhooks/webhook-events#transfer-refunded) once when the refund mint completes. Brale does not deliver `transfer.failed`. |
+| `refund: true` on a payout you already returned | `refunding`, then `refunded` | `transfer.refunding` once, then `transfer.refunded` once. The return code does not change. |
+
+To receive `transfer.failed`, `transfer.refunding`, and `transfer.refunded` in the production order, make two calls:
+
+1. Return the payout without `refund`. The Transfer becomes `failed` and Brale sends `transfer.failed`.
+2. Call again with `{ "refund": true }` and a new `Idempotency-Key`. The Transfer becomes `refunding`, and then `refunded`.
+
+If the refund mint does not complete on testnet, the Transfer stays `refunding`, as in production.

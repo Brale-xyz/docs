@@ -241,7 +241,8 @@
             "pages": [
               "api-reference/brale/list-transfers",
               "api-reference/brale/create-transfer",
-              "api-reference/brale/get-transfer"
+              "api-reference/brale/get-transfer",
+              "api-reference/brale/simulate-transfer-return"
             ]
           },
           {

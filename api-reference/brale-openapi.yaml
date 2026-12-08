@@ -1822,6 +1822,36 @@ components:
           description: Human-readable explanation of the error.
           example: The combination of entity_type, account_type, and verification_mode
             is not supported.
+    SimulateTransferReturnRequest:
+      title: SimulateTransferReturnRequest
+      type: object
+      description: >-
+        Request body for simulating the return of a testnet ACH or wire payout.
+        The body is optional. An empty body returns the payout with the rail's
+        default code.
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          description: >-
+            The return code to simulate. It must be valid for the payout's rail.
+            Without a code, an ACH payout uses `R03` and a wire payout uses `AC04`.
+            ACH accepts `R02`, `R03`, `R04`, `R05`, `R07`, `R08`, `R09`, `R10`,
+            `R11`, `R12`, `R13`, `R14`, `R15`, `R16`, `R17`, `R20`, `R22`, `R23`,
+            and `R29`. `R01` is not accepted. Wire accepts `AC01`, `AC03`, `AC04`,
+            and `AC06`.
+          example: R02
+        refund:
+          type: boolean
+          default: false
+          description: >-
+            When `true`, Brale also refunds the returned payout by minting the
+            stablecoin back to the address it was burned from. The Transfer becomes
+            `refunding`, and then `refunded` when the mint completes. In one call,
+            Brale does not deliver `transfer.failed`. To receive `transfer.failed`
+            first, as in production, return the payout without `refund` and then
+            call again with `refund: true`.
+          example: false
     SimulateAutomationDepositRequest:
       title: SimulateAutomationDepositRequest
       type: object
@@ -2811,6 +2841,150 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/Transfer'
+  /accounts/{account_id}/transfers/{transfer_id}/simulations/returns:
+    post:
+      tags:
+        - Transfers
+      operationId: simulate_transfer_return
+      summary: Simulate Transfer Return
+      description: >
+        Simulates the receiving bank returning a testnet ACH or wire payout. The
+        Transfer moves to `failed` with the same `failure` object as a production
+        return, and Brale sends `transfer.failed` once. With `refund: true`, Brale
+        also mints the stablecoin back to the address it was burned from, and the
+        Transfer moves to `refunding` and then `refunded`. The Transfer ID does not
+        change.
+
+
+        Available only with testnet credentials. Required scopes:
+        `transfers:write` and `network:testnet`.
+
+
+        The Transfer must be a testnet ACH or wire payout (stablecoin to fiat)
+        that belongs to the account in the path, and its burn must be complete.
+        Brale does not contact a bank and no real fiat moves.
+
+
+        To receive `transfer.failed`, `transfer.refunding`, and
+        `transfer.refunded` in the production order, return the payout without a
+        refund first, then call this endpoint again with `refund: true`. When you
+        send `refund: true` on the first call, Brale does not deliver
+        `transfer.failed`.
+
+
+        Retrying with the same `Idempotency-Key` and body returns the original
+        `202` response without returning or refunding the payout again.
+      parameters:
+        - name: account_id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Ksuid'
+          description: The ID of the account that owns the Transfer
+        - name: transfer_id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Ksuid'
+          description: The ID of the testnet payout Transfer to return
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+          example: idemp-123e4567-e89b-12d3-a456-426614174000
+          description: >
+            A unique string used to prevent duplicate operations. Reuse the same key
+            only to retry the same request. Reusing a key with a different body or
+            URI returns `422`.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulateTransferReturnRequest'
+            examples:
+              default:
+                summary: Return with the rail's default code
+                value: {}
+              ach_code:
+                summary: Return an ACH payout with R02
+                value:
+                  code: R02
+              refund:
+                summary: Return and refund the payout
+                value:
+                  refund: true
+      responses:
+        '202':
+          description: >-
+            Accepted. Returns the Transfer. `status` is `failed`, or `refunding`
+            when `refund` is `true`. `failure` holds the simulated return, with
+            `type: ach_return` and `ach_return` set for ACH payouts, or
+            `type: wire_return` and `wire_return` set for wire payouts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transfer'
+        '400':
+          description: >
+            Invalid request or schema. Known cases:
+
+
+            - `invalid_return_code`: `Invalid return code for this transfer's
+              rail`. The code is not accepted for the payout's rail, for example
+              `R01` or a wire code on an ACH payout.
+
+            - The body includes an unknown field, or `refund` is not a boolean.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorV2'
+        '401':
+          description: Unauthorized. Missing or invalid bearer token.
+        '403':
+          description: >-
+            Forbidden. The credentials do not include `network:testnet` or another
+            required scope. Mainnet API keys receive this response.
+        '404':
+          description: >-
+            The account or Transfer was not found, or the Transfer does not belong
+            to the account in the path.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorV2'
+        '422':
+          description: >
+            The request is valid but cannot be processed. Known cases:
+
+
+            - `mainnet_transfer`: `Return simulation is only available for testnet
+              transfers`.
+
+            - `not_a_fiat_payout`: `Return simulation is only available for ACH and
+              wire payouts`.
+
+            - `transfer_not_returnable`: `Transfer cannot be returned in its current
+              status`. The burn is not complete, or the payout was already
+              returned, canceled, or refunded.
+
+            - `transfer_not_returnable`: `Return simulation is not available for
+              this transfer. Create a new testnet ACH or wire payout.` The payout
+              has no simulated payment, for example an older testnet transfer or a
+              FedNow payout.
+
+            - `transfer_not_returnable`: `The refund cannot be sent because the
+              source address is no longer active. Return the transfer without a
+              refund.` Returned when `refund` is `true` and the source address was
+              archived.
+
+            - The `Idempotency-Key` was already used with a different request body
+              or URI.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorV2'
   /accounts/{account_id}/addresses:
     get:
       tags:

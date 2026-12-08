@@ -727,6 +727,8 @@ FedNow payouts can also be returned. A FedNow return sets a `failure` object wit
 
 A `failed` status means the payout failed or was returned. It does not mean a refund has started or completed, and not every failed or returned payout is refunded. When Brale refunds a transfer, `refunding` means the refund has started and `refunded` means it has completed. Brale emits [`transfer.refunding`](/webhooks/webhook-events#transfer-refunding) and [`transfer.refunded`](/webhooks/webhook-events#transfer-refunded) for these stages.
 
+On testnet, you can simulate a returned ACH or wire payout, with an optional refund, to test this flow. See [Simulate a transfer return](/api-reference/brale/simulate-transfer-return).
+
 ## Transfer Limits
 
 - Standard and Same-Day ACH transfers are generally limited to $50,000 per transaction, including deposits and payouts.
