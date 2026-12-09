@@ -212,6 +212,20 @@ Brale will `POST` a JSON payload when re-auth is required to the `customer_webho
 
 **POST** `https://api.brale.xyz/accounts/{account_id}/financial-institutions/{fi_id}/update-link-token`
 
+You can send an optional `client_name` (maximum 30 characters) in the request body. Plaid Link shows the application name in this order:
+
+1. `client_name` from the request body. Brale uses it for this request only and does not save it.
+2. The `client_name` saved on the account by the last successful link token request.
+3. `Brale`.
+
+A `client_name` longer than 30 characters returns `400`.
+
+```json Request
+{
+  "client_name": "Acme Payments"
+}
+```
+
 ```json Response
 {
   "link_token": "link_token_XYZ"
