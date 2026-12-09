@@ -3,6 +3,49 @@ title: "Changelog"
 description: "The latest updates and improvements to the Brale platform."
 ---
 
+<Update label="2026-12-07" description="Week of December 7" tags={["New"]}>
+  ## Testnet payout return simulation
+
+  You can now simulate the receiving bank returning a testnet ACH or wire payout. Send `POST /accounts/{account_id}/transfers/{transfer_id}/simulations/returns` with testnet credentials that have the `transfers:write` and `network:testnet` scopes. The Transfer moves to `failed` with the production `failure` object, and Brale sends `transfer.failed`. Send an optional `code`, or omit it to use `R03` for ACH and `AC04` for wire. `R01` is not accepted.
+
+  Send `refund: true` to also mint the stablecoin back to the source address. The Transfer becomes `refunding`, then `refunded`, and Brale sends `transfer.refunding` and `transfer.refunded`. To receive all three events in the production order, return the payout first and then call again with `refund: true`. See [Simulate a transfer return](/api-reference/brale/simulate-transfer-return).
+</Update>
+
+<Update label="2026-11-30" description="Week of November 30" tags={["New", "Update"]}>
+  ## Payout payment details webhook
+
+  Brale now sends `transfer.payment_details_updated` when an outbound wire's IMAD or an outbound ACH payout's trace number becomes available. You no longer need to poll `GET /transfers/{id}` for the bank reference. `data.destination.payment_details` matches the transfer's `destination.payment_details`.
+
+  An ACH payout sends the event once. A wire whose OMAD arrives after its IMAD sends it a second time. The event `id` is the transfer ID with a `:payment_details` suffix, or `:payment_details:omad` when the payload includes the OMAD, so deduplicating on `id` keeps both. `data.id` is the transfer ID. Subscriptions to `transfer.*` receive the event automatically. Other `transfer.*` payloads are unchanged. See [`transfer.payment_details_updated`](/webhooks/webhook-events#transferpayment_details_updated).
+
+  ## FedNow UETR on transfers
+
+  FedNow transfers now return `payment_details.uetr`, the Unique End-to-End Transaction Reference you can use to trace the payment with your bank. Inbound FedNow deposits include it on `source.payment_details`. Outbound `fednow_credit` payouts include `destination.payment_details.uetr` and `sent_at` once the payout posts. Payouts that posted before this change return `uetr: null`. See [Get a transfer](/api-reference/brale/get-transfer#fednow-transfers).
+
+  ## Plaid Link application name on relink
+
+  The `client_name` you send when you [create a Plaid link token](/api-reference/brale/create-plaid-link-token) is now saved on the account. `POST /accounts/{account_id}/addresses/{address_id}/update-link-token` reuses it, so Plaid Link shows your application name instead of `Brale` when users relink. You can also send `client_name` in the update link token request body to override the saved name for that request. See [Request an updated link token](/key-concepts/addresses#request-an-updated-link-token).
+</Update>
+
+<Update label="2026-11-16" description="Week of November 16" tags={["New", "Update"]}>
+  ## Update an Automation's destination
+
+  You can now change the address an Automation mints to without creating a new Automation. Send `PATCH /accounts/{account_id}/automations/{automation_id}/destination` with a new `address_id`. New deposits mint to the new address. The virtual account and funding instructions stay the same, so your customer keeps using the same bank details. See [Update an Automation's destination](/key-concepts/automations#update-an-automations-destination).
+
+  ## BNB Smart Chain, Arc, and Cardano
+
+  Brale now supports the `bnb`, `arc`, and `cardano` transfer types, plus `arc_testnet` and `cardano_testnet`. See [Transfer types](/coverage/transfer-types).
+
+  ## Identity document issuing country
+
+  [Stage a Verification Document](/api-reference/brale/stage-verification-document) (`POST /documents`) now accepts an optional `identity_document_country` for `government_photo_id` uploads. Pass the ISO 3166-1 alpha-2 code of the country that issued the ID, such as `GB`. Brale verifies the document against that country instead of the person's address country. An unrecognized code returns `422` `invalid_identity_document_country`. Sending the field with any other `document_kind` returns `422` `unexpected_identity_document_country`.
+
+  ## Updates
+
+  - **FedNow returns:** Returned FedNow payouts now set `failure.type: "fednow_return"` with an ISO 20022 return code in `failure.fednow_return`. FedNow returns are not retriable, and the transfer moves to `failed`. See [Get a transfer](/api-reference/brale/get-transfer).
+  - **Testnet USDC cap:** Testnet transfers involving USDC, including SBC↔USDC swaps, are capped at $0.01 per transfer. Larger amounts return `400` `redemption_limit_exceeded`. Mainnet is not affected. See [Testnet limitations](/overview/sandbox-and-testnet#testnet-limitations).
+</Update>
+
 <Update label="2026-11-09" description="Week of November 9" tags={["New"]}>
   ## USTX and Verona USD
 

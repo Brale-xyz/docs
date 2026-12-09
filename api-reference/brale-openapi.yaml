@@ -38,7 +38,8 @@ info:
       `POST /accounts/{account_id}/automations/{automation_id}/simulations/deposits`.
     - `bank_address` and `beneficiary_address` are required only when an external
       bank Address requests `wire`.
-    - FedNow availability depends on account enablement.
+    - FedNow is on for every Brale account, on mainnet and testnet. No enablement
+      request is needed.
 tags:
   - name: Accounts
     description: Endpoints related to managing customer accounts (KYB, details, etc.)
@@ -351,9 +352,15 @@ components:
           $ref: '#/components/schemas/Ksuid'
         status:
           type: string
-          description: Lifecycle stage of the transfer
+          description: >-
+            Lifecycle stage of the transfer. `compliance review` means Brale holds the
+            transfer for compliance review before sending it, for example when the
+            amount is above a payment partner's transaction limit. From there it moves
+            back to `pending` or on to `processing`, or is canceled. The value contains
+            a space, not an underscore.
           enum:
             - pending
+            - compliance review
             - processing
             - complete
             - canceled
@@ -479,6 +486,13 @@ components:
         transfer_type:
           type: string
           example: wire
+        requested_transfer_type:
+          type: string
+          description: >-
+            The rail the client requested. Response-only. Appears when an RTP payout
+            falls back to another rail, in which case `transfer_type` is the rail
+            Brale used.
+          example: rtp_credit
         address_id:
           $ref: '#/components/schemas/Ksuid'
         financial_institution_id:
@@ -508,14 +522,19 @@ components:
       description: >-
         Underlying payment metadata for a transfer leg. Response-only. Appears on
         `source.payment_details` for inbound fiat-funded transfers (wire, ACH, and
-        FedNow) and on `destination.payment_details` for outbound wire and ACH
-        transfers. `sent_at` applies only to `destination.payment_details`
-        (outbound). Simulated testnet deposits do not populate
-        `source.payment_details`.
+        FedNow) and on `destination.payment_details` for outbound wire, ACH, and
+        FedNow transfers. `sent_at` applies only to
+        `destination.payment_details` (outbound). Simulated testnet deposits do
+        not populate `source.payment_details`.
         Optional and may be absent depending on the rail and on whether the
         underlying bank metadata is available yet. Fields are rail-specific. For
-        example, `imad` applies only to wires and `trace_number` only to ACH. Do not
-        expect wire or ACH identifiers on `fednow_credit` legs.
+        example, `imad` applies only to wires, `trace_number` only to ACH, and
+        `uetr` to FedNow. Do not expect wire or ACH identifiers on `fednow_credit`
+        legs.
+        For outbound wire and ACH payouts, Brale sends the
+        `transfer.payment_details_updated` webhook when the wire IMAD or ACH trace
+        number becomes available, and again if a wire's OMAD becomes available
+        later. The webhook's `destination.payment_details` matches this object.
       properties:
         received_at:
           type: string
@@ -563,31 +582,74 @@ components:
             `destination.payment_details` for outbound ACH transfers (`ach_credit` and
             `same_day_ach_credit`) once the trace number is assigned.
           example: '021000029876543'
+        uetr:
+          type: string
+          nullable: true
+          description: >-
+            FedNow Unique End-to-End Transaction Reference (UETR), when available. Use
+            it to trace a FedNow payment with your bank. Appears on
+            `source.payment_details` for inbound FedNow deposits and on
+            `destination.payment_details` for outbound FedNow payouts
+            (`fednow_credit`) once the payout posts. The UETR traces the payment; it
+            does not confirm settlement. FedNow payouts that posted before this field
+            was introduced return `null`.
+          example: 8a562c67-ca16-48ba-b074-65581be6f001
         sent_at:
           type: string
           format: date-time
           nullable: true
           description: >-
-            Outbound only. When the outbound payment was sent, when available.
-            Appears only on `destination.payment_details` for outbound transfers.
-            Not set on `source.payment_details`.
+            When the outbound payment was sent, when available. Appears on
+            `destination.payment_details` for outbound wire, ACH, and FedNow
+            transfers. Outbound only. Not set on `source.payment_details`.
           example: '2026-04-07T00:04:58.000000Z'
+        original_transfer_type:
+          type: string
+          nullable: true
+          description: >-
+            The rail originally requested for the payout. Appears when an RTP payout
+            falls back to another rail.
+          example: rtp_credit
+        fallback_reason_code:
+          type: string
+          nullable: true
+          description: >-
+            Code for why the payout fell back to another rail. Appears when an RTP
+            payout falls back to another rail.
+        fallback_reason:
+          type: string
+          nullable: true
+          description: >-
+            Human-readable reason the payout fell back to another rail. Appears when
+            an RTP payout falls back to another rail.
+        fallback_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: >-
+            When the payout fell back to another rail. Appears when an RTP payout
+            falls back to another rail.
     TransferFailure:
       title: TransferFailure
       type: object
       description: >-
         Structured failure details for a failed transfer. Populated by Brale when
         `status` is `failed` and the underlying rail/provider has supplied structured
-        failure details. Field availability varies by rail — for example,
-        `ach_return` is only present for ACH returns and `wire_return` is only
-        present for outbound wire returns. Do not require rail-specific fields for
-        other failure types.
+        failure details. Field availability varies by rail. For example,
+        `ach_return` is only present for ACH returns, `wire_return` is only
+        present for outbound wire returns, and `fednow_return` is only present for
+        FedNow returns. Do not require rail-specific fields for other failure types.
+        A retriable ACH return (`retriable: true`, currently only `R01`, insufficient
+        funds) sets `failure` but leaves the transfer `processing`, and Brale sends
+        no `transfer.failed` webhook. A FedNow return (`type: fednow_return`) carries
+        an ISO 20022 return code, is never retriable, and moves the transfer to
+        `failed`.
       properties:
         type:
           type: string
           description: >-
-            Error classification for the failure, for example `ach_return` or
-            `wire_return`.
+            Error classification for the failure, for example `ach_return`,
+            `wire_return`, or `fednow_return`.
           example: ach_return
         occurred_at:
           type: string
@@ -650,6 +712,23 @@ components:
               nullable: true
               description: Human-readable return reason, when available.
               example: Account closed
+        fednow_return:
+          type: object
+          nullable: true
+          description: >-
+            FedNow-only return details. Present when `type` is `fednow_return`;
+            `null` or not set for other failures. Has no `category` field; the ACH
+            return taxonomy does not apply.
+          properties:
+            code:
+              type: string
+              description: ISO 20022 return reason code (for example, `AC01`).
+              example: AC01
+            reason:
+              type: string
+              nullable: true
+              description: Human-readable return reason, when available.
+              example: Incorrect account number
     TransfersList:
       title: TransfersList
       description: List of transfers plus pagination cursors
@@ -981,7 +1060,7 @@ components:
         The funding source for the automation. Set `value_type: USD` to accept fiat
         deposits. You do not need to select a deposit rail: a USD Automation's
         virtual account accepts the inbound rails enabled for your account (wire,
-        ACH, and FedNow where enabled). When the automation becomes active,
+        ACH, and FedNow). When the automation becomes active,
         `funding_instructions` is populated with the virtual account details to share
         with the payer. This is Automation configuration. The rail of each deposit
         is reported on the resulting Transfer's `source.transfer_type` (for example,
@@ -1745,6 +1824,36 @@ components:
           description: Human-readable explanation of the error.
           example: The combination of entity_type, account_type, and verification_mode
             is not supported.
+    SimulateTransferReturnRequest:
+      title: SimulateTransferReturnRequest
+      type: object
+      description: >-
+        Request body for simulating the return of a testnet ACH or wire payout.
+        The body is optional. An empty body returns the payout with the rail's
+        default code.
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          description: >-
+            The return code to simulate. It must be valid for the payout's rail.
+            Without a code, an ACH payout uses `R03` and a wire payout uses `AC04`.
+            ACH accepts `R02`, `R03`, `R04`, `R05`, `R07`, `R08`, `R09`, `R10`,
+            `R11`, `R12`, `R13`, `R14`, `R15`, `R16`, `R17`, `R20`, `R22`, `R23`,
+            and `R29`. `R01` is not accepted. Wire accepts `AC01`, `AC03`, `AC04`,
+            and `AC06`.
+          example: R02
+        refund:
+          type: boolean
+          default: false
+          description: >-
+            When `true`, Brale also refunds the returned payout by minting the
+            stablecoin back to the address it was burned from. The Transfer becomes
+            `refunding`, and then `refunded` when the mint completes. In one call,
+            Brale does not deliver `transfer.failed`. To receive `transfer.failed`
+            first, as in production, return the payout without `refund` and then
+            call again with `refund: true`.
+          example: false
     SimulateAutomationDepositRequest:
       title: SimulateAutomationDepositRequest
       type: object
@@ -1848,6 +1957,7 @@ components:
             transfers. Only applies when transfer_type is wire.
         ach_description:
           type: string
+          maxLength: 255
           description: >-
             Optional short description shown after the sender name on the
             recipient's ACH bank statement. Set it on the ACH leg:
@@ -1881,6 +1991,11 @@ components:
           $ref: '#/components/schemas/BrandData'
         note:
           type: string
+          maxLength: 255
+          description: >-
+            Free-form note stored on the transfer and returned as `note`. Maximum
+            255 characters. To set what the recipient sees, use `wire_memo` or
+            `ach_description` instead.
       title: CreateTransfer
     CreateLinkTokenRequest:
       type: object
@@ -1908,8 +2023,12 @@ components:
           default: Brale
           description: Application name displayed to users in Plaid Link. Defaults
             to `Brale` when omitted. Values longer than 30 characters return a validation
-            error. This value changes the displayed application name only. It does
-            not change logos, colors, or ACH bank statement descriptors.
+            error. When Brale creates the link token, Brale saves the provided name
+            on the account. Update link tokens reuse the saved name, so Plaid Link
+            shows the same name when users relink. Omitting `client_name` or sending
+            a blank value does not change the saved name. This value changes the
+            displayed application name only. It does not change logos, colors, or
+            ACH bank statement descriptors.
           example: Rhythmic
     LinkTokenResponse:
       type: object
@@ -2724,6 +2843,150 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/Transfer'
+  /accounts/{account_id}/transfers/{transfer_id}/simulations/returns:
+    post:
+      tags:
+        - Transfers
+      operationId: simulate_transfer_return
+      summary: Simulate Transfer Return
+      description: >
+        Simulates the receiving bank returning a testnet ACH or wire payout. The
+        Transfer moves to `failed` with the same `failure` object as a production
+        return, and Brale sends `transfer.failed` once. With `refund: true`, Brale
+        also mints the stablecoin back to the address it was burned from, and the
+        Transfer moves to `refunding` and then `refunded`. The Transfer ID does not
+        change.
+
+
+        Available only with testnet credentials. Required scopes:
+        `transfers:write` and `network:testnet`.
+
+
+        The Transfer must be a testnet ACH or wire payout (stablecoin to fiat)
+        that belongs to the account in the path, and its burn must be complete.
+        Brale does not contact a bank and no real fiat moves.
+
+
+        To receive `transfer.failed`, `transfer.refunding`, and
+        `transfer.refunded` in the production order, return the payout without a
+        refund first, then call this endpoint again with `refund: true`. When you
+        send `refund: true` on the first call, Brale does not deliver
+        `transfer.failed`.
+
+
+        Retrying with the same `Idempotency-Key` and body returns the original
+        `202` response without returning or refunding the payout again.
+      parameters:
+        - name: account_id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Ksuid'
+          description: The ID of the account that owns the Transfer
+        - name: transfer_id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Ksuid'
+          description: The ID of the testnet payout Transfer to return
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+          example: idemp-123e4567-e89b-12d3-a456-426614174000
+          description: >
+            A unique string used to prevent duplicate operations. Reuse the same key
+            only to retry the same request. Reusing a key with a different body or
+            URI returns `422`.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulateTransferReturnRequest'
+            examples:
+              default:
+                summary: Return with the rail's default code
+                value: {}
+              ach_code:
+                summary: Return an ACH payout with R02
+                value:
+                  code: R02
+              refund:
+                summary: Return and refund the payout
+                value:
+                  refund: true
+      responses:
+        '202':
+          description: >-
+            Accepted. Returns the Transfer. `status` is `failed`, or `refunding`
+            when `refund` is `true`. `failure` holds the simulated return, with
+            `type: ach_return` and `ach_return` set for ACH payouts, or
+            `type: wire_return` and `wire_return` set for wire payouts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transfer'
+        '400':
+          description: >
+            Invalid request or schema. Known cases:
+
+
+            - `invalid_return_code`: `Invalid return code for this transfer's
+              rail`. The code is not accepted for the payout's rail, for example
+              `R01` or a wire code on an ACH payout.
+
+            - The body includes an unknown field, or `refund` is not a boolean.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorV2'
+        '401':
+          description: Unauthorized. Missing or invalid bearer token.
+        '403':
+          description: >-
+            Forbidden. The credentials do not include `network:testnet` or another
+            required scope. Mainnet API keys receive this response.
+        '404':
+          description: >-
+            The account or Transfer was not found, or the Transfer does not belong
+            to the account in the path.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorV2'
+        '422':
+          description: >
+            The request is valid but cannot be processed. Known cases:
+
+
+            - `mainnet_transfer`: `Return simulation is only available for testnet
+              transfers`.
+
+            - `not_a_fiat_payout`: `Return simulation is only available for ACH and
+              wire payouts`.
+
+            - `transfer_not_returnable`: `Transfer cannot be returned in its current
+              status`. The burn is not complete, or the payout was already
+              returned, canceled, or refunded.
+
+            - `transfer_not_returnable`: `Return simulation is not available for
+              this transfer. Create a new testnet ACH or wire payout.` The payout
+              has no simulated payment, for example an older testnet transfer or a
+              FedNow payout.
+
+            - `transfer_not_returnable`: `The refund cannot be sent because the
+              source address is no longer active. Return the transfer without a
+              refund.` Returned when `refund` is `true` and the source address was
+              archived.
+
+            - The `Idempotency-Key` was already used with a different request body
+              or URI.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorV2'
   /accounts/{account_id}/addresses:
     get:
       tags:
@@ -2933,6 +3196,9 @@ paths:
             - `fednow_provider_registration_failed`: Brale could not register the
               recipient for FedNow with its banking provider. This can be temporary.
               Retry the same request with the same `Idempotency-Key` after a backoff.
+              If the request keeps failing, the recipient's bank may not be able to
+              receive FedNow payments. Pay that recipient with `same_day_ach_credit`
+              or `wire` instead.
           content:
             application/json:
               schema:
@@ -3032,9 +3298,7 @@ paths:
       summary: Retrieve an address
       description: 'Retrieves a single address by address_id. Use this endpoint to
         fetch the latest status, address value, and enabled transfer_types for an
-        internal or external address. For RTP-enabled bank addresses, inspect transfer_types
-        to confirm whether rtp_credit has been added after asynchronous eligibility
-        checks complete. Before sending a FedNow payout, confirm the address is active
+        internal or external address. Before sending a FedNow payout, confirm the address is active
         and transfer_types includes fednow_credit.'
       parameters:
         - name: account_id
@@ -3190,7 +3454,10 @@ paths:
               does not participate in FedNow. Do not retry.
 
             - `fednow_provider_registration_failed`: FedNow registration failed.
-              This can be temporary. Retry after a backoff.
+              This can be temporary. Retry after a backoff. If the request keeps
+              failing, the recipient's bank may not be able to receive FedNow
+              payments. Pay that recipient with `same_day_ach_credit` or `wire`
+              instead.
           content:
             application/json:
               schema:

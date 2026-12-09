@@ -26,9 +26,10 @@ Each source and destination includes:
 | `account_id`      | Path                        | string | Account whose funds are being moved                      |
 | `amount`          | Body                        | object | `{ "value": "10", "currency": "USD" }`                   |
 | `source`          | Body                        | object | Origin of funds (fiat rail or on-chain address)          |
+| `destination`     | Body                        | object | Where funds are sent (fiat rail or on-chain address)     |
 | `value_type`      | In `source` / `destination` | string | Currency/token (e.g., USD, USDC, SBC)                    |
 | `transfer_type`   | In `source` / `destination` | string | Payment rail / chain (wire, ach_credit, fednow_credit, polygon, solana) |
-| `address_id`      | In `source` / `destination` | string | Wallet or fiat account sending or receiving value        |
+| `address_id`      | In `source` / `destination` | string | Wallet or fiat account sending or receiving value. Required on every leg except a wire-funded source (`source.transfer_type: "wire"`). |
 | `Idempotency-Key` | Header                      | string | UUID that guarantees exactly-once execution              |
 
 ## Optional Fields
@@ -38,6 +39,7 @@ Each source and destination includes:
 | `brand` | Body  | object | `{ "account_id": "<ACCOUNT_ID>" }` to select whose verified identity the counterparty sees. For ACH (`ach_debit`, `ach_credit`, `same_day_ach_credit`), it controls the name on bank statement line items. For outbound wires (`destination.transfer_type: "wire"`), it selects the wire sender (originator). For FedNow payouts (`destination.transfer_type: "fednow_credit"`), it selects the sender the receiving bank sees. Not supported for `rtp_credit`. See [Branded Transfers](/guides/2nd-and-3rd-party-transfers). |
 | `wire_memo` | In `destination` | string | **Wire only.** Memo or payment reference text sent with outbound wire transfers. Only applies when `destination.transfer_type` is `wire`. |
 | `ach_description` | In `destination` (payouts) or `source` (`ach_debit`) | string | **ACH only.** Short description shown after the sender name on the recipient's bank statement. Use `destination.ach_description` for `ach_credit` and `same_day_ach_credit` payouts, and `source.ach_description` for `ach_debit`. Does not apply to `wire`, `rtp_credit`, or `fednow_credit`. Only the first 10 characters are used. See [What recipients see on ACH](#what-recipients-see-on-ach). |
+| `note` | Body | string | Free-form note stored on the transfer and returned as `note`. Maximum 255 characters. To set what the recipient sees, use `wire_memo` or `ach_description` instead. |
 
 ## Response-only fields
 
@@ -56,6 +58,7 @@ The object is optional and may not be present on every transfer. Wire transfers 
 | `payment_reference` | string \| null | Sender-provided payment reference or memo, when available. For inbound wires, Brale may also populate this field from "Instruction for Creditor Agent," which some banks label "Message to receiving bank." This fallback is used only when no existing memo, Originator-to-Beneficiary Information (OBI), or remittance reference is available. Existing reference precedence is preserved. |
 | `imad` | string \| null | Wire IMAD / tracking identifier, when available |
 | `trace_number` | string \| null | ACH trace identifier for the underlying payment, when available. Primarily relevant for inbound ACH-funded transfers. |
+| `uetr` | string \| null | FedNow Unique End-to-End Transaction Reference (UETR) for inbound FedNow deposits, when available. Use it to trace the payment with your bank. |
 
 <Note>
   `source.payment_details` is a response-only field. It is not accepted as input when creating a transfer. Do not confuse it with `destination.wire_memo`, which is a request field for outbound wire transfers.
@@ -63,19 +66,34 @@ The object is optional and may not be present on every transfer. Wire transfers 
 
 ### `destination.payment_details`
 
-`destination.payment_details` appears when Brale has underlying payment metadata to expose for the destination leg of a transfer. This is primarily relevant for outbound wire and ACH transfers (stablecoin-to-fiat offramps and payouts).
+`destination.payment_details` appears when Brale has underlying payment metadata to expose for the destination leg of a transfer. This is primarily relevant for outbound wire, ACH, and FedNow transfers (stablecoin-to-fiat offramps and payouts).
 
-The object is optional and may be absent immediately after a transfer is created. For outbound wires, the IMAD is assigned by the sending bank and may not be available until after the wire has been submitted. For outbound ACH payouts, the trace number is assigned when the payout posts. Brale populates `destination.payment_details` later when the underlying bank metadata arrives.
+The object is optional and may be absent immediately after a transfer is created. For outbound wires, the IMAD is assigned by the sending bank and may not be available until after the wire has been submitted. For outbound ACH payouts, the trace number is assigned when the payout posts. For outbound FedNow payouts, the UETR is available once the payout posts. Brale populates `destination.payment_details` later when the underlying bank metadata arrives.
+
+To be notified when a wire IMAD, wire OMAD, or ACH trace number arrives, subscribe to [`transfer.payment_details_updated`](/webhooks/webhook-events#transferpayment_details_updated). Its `data.destination.payment_details` matches this object.
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
 | `imad` | string \| null | Wire IMAD / tracking identifier for the outbound wire, when available |
 | `trace_number` | string \| null | ACH trace number for the outbound ACH payout (`ach_credit` or `same_day_ach_credit`), when available |
-| `sent_at` | string (date-time) \| null | Outbound only. When the outbound wire or ACH payout was sent, when available. Not set on `source.payment_details`. |
+| `uetr` | string \| null | FedNow Unique End-to-End Transaction Reference (UETR) for the outbound FedNow payout (`fednow_credit`), when available |
+| `sent_at` | string (date-time) \| null | When the outbound wire, ACH, or FedNow payout was sent, when available. Outbound only. Not set on `source.payment_details`. |
 
 <Note>
   `destination.payment_details` is a response-only field. It is not accepted as input when creating a transfer. Do not confuse it with `destination.wire_memo`, which remains a request field for outbound wire transfers.
 </Note>
+
+### Rail fallback fields
+
+These fields appear on the payout leg when an RTP payout falls back to another rail. `payment_details` also carries the rail references of the replacement payout, such as `trace_number` and `sent_at` for an ACH fallback, once they are available.
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `requested_transfer_type` | string | The rail the client requested |
+| `payment_details.original_transfer_type` | string | The rail originally requested before the fallback |
+| `payment_details.fallback_reason_code` | string | Code for why the payout fell back to another rail |
+| `payment_details.fallback_reason` | string | Human-readable reason the payout fell back to another rail |
+| `payment_details.fallback_at` | string (date-time) | When the payout fell back to another rail |
 
 ### `created_by`
 
@@ -343,7 +361,7 @@ Send USD over FedNow from stablecoins held in a funded Brale internal Address. T
 }
 ```
 
-`wire_memo` and `destination.payment_details.imad` are wire-only and do not apply to FedNow. Inbound FedNow deposits do not use `POST /transfers`. Brale creates those Transfers from an [Automation](/guides/fednow-inbound). See [Send FedNow payouts](/guides/fednow-outbound) for recipient setup, status tracking, and safe retries.
+`wire_memo` and `destination.payment_details.imad` are wire-only and do not apply to FedNow. To trace a FedNow payout with your bank, use `destination.payment_details.uetr`. It is populated once the payout posts. Inbound FedNow deposits do not use `POST /transfers`. Brale creates those Transfers from an [Automation](/guides/fednow-inbound). See [Send FedNow payouts](/guides/fednow-outbound) for recipient setup, status tracking, and safe retries.
 
 ## Stablecoin Swaps
 
@@ -672,7 +690,7 @@ curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?page[size]=50&page[
 - For inbound fiat-funded transfers, check `source.payment_details` to identify the sender and match payments. Wire transfers typically include `sender_name`, `sender_bank_name`, and `imad`; ACH transfers may include only a subset of these fields.
 - For outbound wire transfers, check `destination.payment_details.imad` to record the wire's IMAD for reconciliation and tracing. It may be absent immediately after the transfer is created and populated later once Brale has the underlying bank metadata.
 - For outbound ACH payouts, check `destination.payment_details.trace_number` to record the ACH trace number for reconciliation and tracing. It may be absent until the payout posts.
-- For FedNow, correlate inbound deposits with `automation_id` and check `source.transfer_type` on each Transfer. Do not expect wire `imad` or ACH `trace_number` on FedNow legs. Payment IDs from `payment.completed` are not Transfer IDs.
+- For FedNow, correlate inbound deposits with `automation_id` and check `source.transfer_type` on each Transfer. Record `source.payment_details.uetr` (inbound) or `destination.payment_details.uetr` (outbound) to trace the payment with your bank. The UETR traces the payment. It does not confirm settlement. Do not expect wire `imad` or ACH `trace_number` on FedNow legs. Payment IDs from `payment.completed` are not Transfer IDs.
 - Poll with backoff; avoid tight loops. Reuse the same `Idempotency-Key` when retrying the same logical transfer.
 - On 401, refresh the token and retry idempotently.
 - Production integrations can subscribe to [`transfer.completed`](/webhooks/webhook-events#transfer-completed) and [`transfer.failed`](/webhooks/webhook-events#transfer-failed) [webhooks](/webhooks/overview) to receive signed events when a transfer reaches `complete` or `failed`. Use polling or retrieval endpoints for development, fallback handling, and reconciliation.
@@ -684,6 +702,7 @@ curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?page[size]=50&page[
 | Value        | Description                                                                                                                                                           |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pending`    | The transfer has been submitted but is not yet in progress. This may be due to Brale waiting for funds (e.g., fiat-to-stablecoin wire transfer) or an ongoing review. |
+| `compliance review` | Brale holds the transfer for compliance review before sending it, for example when the amount is above a payment partner's transaction limit. From there it moves back to `pending` or on to `processing`, or is canceled. The value contains a space, not an underscore. |
 | `processing` | The transfer is in progress.                                                                                                                                          |
 | `complete`   | Brale has finished processing the transfer and sent funds to the destination. For outbound domestic wires and outbound ACH payouts, a later bank return can still move the transfer to `failed`. |
 | `canceled`   | The transfer has been canceled. Brale can cancel a transfer only before it is submitted to the payment rail. A `pending` status does not guarantee that cancellation is still possible. |
@@ -704,7 +723,13 @@ Brale does not use a separate `returned` status. A returned wire has `status: "f
 
 Outbound ACH payouts (`ach_credit` and `same_day_ach_credit`) follow the same pattern. The receiving bank can return an ACH payout after the transfer reached `complete`. Brale then updates the original transfer to `failed`, emits `transfer.failed`, and sets a `failure` object with `type: "ach_return"` and the return code in `failure.ach_return`.
 
+A retriable ACH return (`retriable: true`, currently only `R01`, insufficient funds) sets `failure` but leaves the transfer `processing`. Brale does not send a `transfer.failed` webhook for a retriable return.
+
+FedNow payouts can also be returned. A FedNow return sets a `failure` object with `failure.type: "fednow_return"` and an ISO 20022 return code (for example, `AC01`) in `failure.fednow_return`. FedNow returns are never retriable, and the transfer moves to `failed`.
+
 A `failed` status means the payout failed or was returned. It does not mean a refund has started or completed, and not every failed or returned payout is refunded. When Brale refunds a transfer, `refunding` means the refund has started and `refunded` means it has completed. Brale emits [`transfer.refunding`](/webhooks/webhook-events#transfer-refunding) and [`transfer.refunded`](/webhooks/webhook-events#transfer-refunded) for these stages.
+
+On testnet, you can simulate a returned ACH or wire payout, with an optional refund, to test this flow. See [Simulate a transfer return](/api-reference/brale/simulate-transfer-return).
 
 See [Track payouts, returns, and refunds](/guides/payout-lifecycle) for returns by rail, refunds, and webhook sequences.
 

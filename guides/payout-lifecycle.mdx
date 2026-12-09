@@ -74,9 +74,11 @@ Payment identifiers appear on `destination.payment_details` after the transfer i
 | --- | --- | --- |
 | Outbound wire | `destination.payment_details.imad` | After the wire is submitted |
 | Outbound ACH | `destination.payment_details.trace_number` and `sent_at` | When the payout posts |
-| FedNow | None | FedNow payouts have no IMAD or trace number |
+| FedNow | `destination.payment_details.uetr` and `sent_at` | When the payout posts. FedNow payouts have no IMAD or trace number. |
 
 See [`destination.payment_details`](/key-concepts/transfers#destinationpayment_details) for the field reference.
+
+For outbound wire and ACH payouts, Brale also sends [`transfer.payment_details_updated`](/webhooks/webhook-events#transferpayment_details_updated) when the bank reference becomes available.
 
 ## Webhook sequences
 
@@ -119,6 +121,10 @@ Then match on:
 The `transfer_type` query parameter accepts blockchains only. To find Transfers on a fiat rail, filter by `automation_id` (inbound) or `address_id` (outbound), then check `source.transfer_type` or `destination.transfer_type` on each Transfer.
 
 Simulated testnet deposits don't include `source.payment_details`, so you can't match on `received_at` on testnet. See [Testnet limitations](/overview/sandbox-and-testnet#simulated-deposits-do-not-include-payment_details).
+
+## Test returns and refunds
+
+On testnet, use [Simulate a transfer return](/api-reference/brale/simulate-transfer-return) to return an ACH or wire payout, with an optional refund, and exercise your `transfer.failed`, `transfer.refunding`, and `transfer.refunded` handling. See [What you can test on testnet](/overview/testnet-testing-matrix#test-returns) for testnet and mainnet options.
 
 ## Related
 

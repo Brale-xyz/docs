@@ -90,6 +90,8 @@ Pass the optional `client_name` field in the link token request body to set the 
 - `client_name` is a string with a maximum length of 30 characters.
 - If you omit `client_name`, Plaid Link displays `Brale`.
 - Values longer than 30 characters return a validation error.
+- When Brale creates the link token, Brale saves `client_name` on the account. Omitting `client_name` or sending a blank value keeps the saved name.
+- Update link tokens for relinking use the saved name, so users see your application name instead of `Brale`. See [Request an updated link token](/key-concepts/addresses#request-an-updated-link-token).
 
 ```json
 {

@@ -20,6 +20,7 @@ Wire transfers typically include the fuller set of fields. ACH transfers may inc
 | `payment_reference` | string \| null | Sender-provided payment reference or memo, when available. For inbound wires, Brale may also populate this field from "Instruction for Creditor Agent," which some banks label "Message to receiving bank." This fallback is used only when no existing memo, Originator-to-Beneficiary Information (OBI), or remittance reference is available. Existing reference precedence is preserved. |
 | `imad` | string \| null | Wire IMAD / tracking identifier, when available |
 | `trace_number` | string \| null | ACH trace identifier for the underlying payment, when available. Primarily relevant for inbound ACH-funded transfers. |
+| `uetr` | string \| null | FedNow Unique End-to-End Transaction Reference (UETR) for inbound FedNow deposits, when available. Use it to trace the payment with your bank. |
 
 ### Example: wire-funded transfer
 
@@ -82,15 +83,16 @@ See [Transfers — `source.payment_details`](/key-concepts/transfers#sourcepayme
 
 ## `destination.payment_details`
 
-Transfer responses may include an optional `destination.payment_details` object when Brale has underlying payment metadata to expose for the destination leg of a transfer. This is primarily relevant for outbound wire and ACH transfers (stablecoin-to-fiat offramps and payouts).
+Transfer responses may include an optional `destination.payment_details` object when Brale has underlying payment metadata to expose for the destination leg of a transfer. This is primarily relevant for outbound wire, ACH, and FedNow transfers (stablecoin-to-fiat offramps and payouts).
 
-The object is optional and may be absent immediately after a transfer is created. For outbound wires, the IMAD is assigned by the sending bank and may not be available until after the wire has been submitted. For outbound ACH payouts, the trace number is assigned when the payout posts. Brale populates these fields later when the underlying bank metadata arrives.
+The object is optional and may be absent immediately after a transfer is created. For outbound wires, the IMAD is assigned by the sending bank and may not be available until after the wire has been submitted. For outbound ACH payouts, the trace number is assigned when the payout posts. For outbound FedNow payouts, the UETR is available once the payout posts. Brale populates these fields later when the underlying bank metadata arrives.
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
 | `imad` | string \| null | Wire IMAD / tracking identifier for the outbound wire, when available |
 | `trace_number` | string \| null | ACH trace number for the outbound ACH payout (`ach_credit` or `same_day_ach_credit`), when available |
-| `sent_at` | string (date-time) \| null | Outbound only. When the outbound wire or ACH payout was sent, when available. Not set on `source.payment_details`. |
+| `uetr` | string \| null | FedNow Unique End-to-End Transaction Reference (UETR) for the outbound FedNow payout (`fednow_credit`), when available |
+| `sent_at` | string (date-time) \| null | When the outbound wire, ACH, or FedNow payout was sent, when available. Outbound only. Not set on `source.payment_details`. |
 
 <Note>
   `destination.payment_details` is a response-only field. It is not accepted as input when creating a transfer. Do not confuse it with `destination.wire_memo`, which remains a request field for outbound wire transfers.
@@ -147,7 +149,7 @@ See [Transfers — `destination.payment_details`](/key-concepts/transfers#destin
 
 ## FedNow transfers
 
-FedNow legs use `transfer_type: "fednow_credit"`. Wire-only fields such as `payment_details.imad` and `wire_memo` do not apply to FedNow, and ACH fields such as `trace_number` are not expected. Read only the `payment_details` fields present on the response.
+FedNow legs use `transfer_type: "fednow_credit"`. Wire-only fields such as `payment_details.imad` and `wire_memo` do not apply to FedNow, and ACH fields such as `trace_number` are not expected. FedNow legs carry `payment_details.uetr`, the Unique End-to-End Transaction Reference you can use to trace the payment with your bank. Read only the `payment_details` fields present on the response.
 
 ### Example: outbound FedNow payout
 
@@ -164,7 +166,11 @@ FedNow legs use `transfer_type: "fednow_credit"`. Wire-only fields such as `paym
   "destination": {
     "address_id": "2MhCCIHulVdXrHiEuQDJvnKbSkl",
     "value_type": "USD",
-    "transfer_type": "fednow_credit"
+    "transfer_type": "fednow_credit",
+    "payment_details": {
+      "uetr": "8a562c67-ca16-48ba-b074-65581be6f001",
+      "sent_at": "2026-10-15T16:10:40.000000Z"
+    }
   },
   "automation_id": null,
   "failure": null,
@@ -193,7 +199,7 @@ Every transfer response includes a `failure` field.
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `type` | string | Error classification for the failure (e.g. `ach_return`, `wire_return`). |
+| `type` | string | Error classification for the failure (e.g. `ach_return`, `wire_return`, `fednow_return`). |
 | `occurred_at` | string (ISO 8601) | When Brale recorded the failure. This is not necessarily the exact time the bank returned the payment. |
 | `retriable` | boolean | Whether the failure is considered retriable. Note: spelled `retriable`, not `retryable`. |
 | `ach_return` | object \| null | ACH-only return details. Present for ACH return failures; `null` or not set for wire returns, on-chain failures, and other rail failures. |
@@ -203,8 +209,13 @@ Every transfer response includes a `failure` field.
 | `wire_return` | object \| null | Wire-only return details. Present when `type` is `wire_return`; `null` or not set for other failures. |
 | `wire_return.code` | string | The provider's wire return reason code when available (e.g. `AC04`). When the provider supplies no code, Brale sets `WIRE_RETURN`. `WIRE_RETURN` is a Brale fallback marker, not an ISO 20022 bank reason code. |
 | `wire_return.reason` | string \| null | Human-readable return reason, when available. Can be `null`. |
+| `fednow_return` | object \| null | FedNow-only return details. Present when `type` is `fednow_return`; `null` or not set for other failures. |
+| `fednow_return.code` | string | ISO 20022 return reason code (e.g. `AC01`). |
+| `fednow_return.reason` | string \| null | Human-readable return reason, when available. |
 
-`wire_return` has no `category` field. The `administrative` / `unauthorized` / `general` taxonomy applies to ACH returns only.
+`wire_return` and `fednow_return` have no `category` field. The `administrative` / `unauthorized` / `general` taxonomy applies to ACH returns only.
+
+A retriable ACH return (`retriable: true`, currently only `R01`, insufficient funds) sets `failure` but leaves the transfer `processing`. Brale does not send a `transfer.failed` webhook for a retriable return. FedNow returns are never retriable, and the transfer moves to `failed`.
 
 ### Example: failed ACH transfer
 
@@ -217,8 +228,8 @@ Every transfer response includes a `failure` field.
     "occurred_at": "2026-04-07T00:05:12.102000Z",
     "retriable": false,
     "ach_return": {
-      "code": "R01",
-      "reason": "Insufficient Funds",
+      "code": "R03",
+      "reason": "No Account/Unable to Locate Account",
       "category": "administrative"
     }
   }

@@ -21,7 +21,7 @@ Brale provides a testnet environment for non-production requests.
 
 Only testnets (Sepolia, Solana Devnet, Base Sepolia, etc.) are supported. Blockchain mainnets (Ethereum, Solana, etc.) are not supported in testnet.
 
-Real fiat movement is not supported in testnet. Brale does not contact a bank or move real funds. You can still test fiat-funded flows: testnet mints and burns skip the fiat leg, and you can [simulate inbound ACH, wire, and FedNow deposits](#4-simulate-a-deposit-into-a-testnet-automation) into testnet Automations.
+Real fiat movement is not supported in testnet. Brale does not contact a bank or move real funds. You can still test fiat-funded flows: testnet mints and burns skip the fiat leg, and you can [simulate inbound ACH and wire deposits](#4-simulate-a-deposit-into-a-testnet-automation) into testnet Automations. You can also [simulate a returned ACH or wire payout](#5-simulate-a-returned-payout) to test failure and refund webhooks.
 
 See [What you can test on testnet](/overview/testnet-testing-matrix) for the flows you can and can't exercise on testnet.
 
@@ -63,7 +63,7 @@ When you submit a mint on testnet, we skip the fiat leg and immediately mint on-
 
 ## 3. Burn Tokens on Testnets
 
-When you submit a redemption on testnet, we immediately burn on-chain and skip the fiat payout. This simulates an offramp transaction. No real wire, ACH, or FedNow payment is sent from testnet.
+When you submit a redemption on testnet, we immediately burn on-chain and skip the fiat payout. This simulates an offramp transaction. No real wire, ACH, or FedNow payment is sent from testnet. To test a bank return on a testnet ACH or wire payout, see [Simulate a returned payout](#5-simulate-a-returned-payout).
 
 **POST** `https://api.brale.xyz/accounts/account_id/transfers`
 
@@ -149,6 +149,23 @@ When `status` is `complete`, `destination.transaction_id` holds the testnet mint
 ## Testnet limitations
 
 Testnet behaves like mainnet for most flows. The differences below are expected and do not indicate a problem with your integration.
+
+## 5. Simulate a returned payout
+
+Testnet payouts never reach a real bank, so they are never returned. To test your handling of [`transfer.failed`](/webhooks/webhook-events#transfer-failed), [`transfer.refunding`](/webhooks/webhook-events#transfer-refunding), and [`transfer.refunded`](/webhooks/webhook-events#transfer-refunded), simulate a return on a testnet ACH or wire payout after its burn is complete.
+
+Your testnet API credentials need the `transfers:write` and `network:testnet` scopes.
+
+```bash
+curl --request POST \
+  --url "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers/${TRANSFER_ID}/simulations/returns" \
+  --header "Authorization: Bearer ${AUTH_TOKEN}" \
+  --header "Content-Type: application/json" \
+  --header "Idempotency-Key: $(uuidgen)" \
+  --data '{ "code": "R02" }'
+```
+
+Brale returns `202 Accepted` with the Transfer in `failed` status and a `failure` object, and sends `transfer.failed`. Without a `code`, ACH payouts use `R03` and wire payouts use `AC04`. Call again with `{ "refund": true }` to mint the stablecoin back to the source address. The Transfer becomes `refunding`, then `refunded`. See [Simulate a transfer return](/api-reference/brale/simulate-transfer-return) for accepted codes, errors, and webhook order.
 
 ### USDC transfers are capped at $0.01
 

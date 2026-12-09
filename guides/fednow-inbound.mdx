@@ -9,7 +9,7 @@ Inbound FedNow uses an [Automation](/key-concepts/automations). The Automation p
 You do not call `POST /transfers` for each deposit. Brale does not pull or debit the payer's bank, and the payer does not need a Plaid-linked account to send funds.
 
 <Note>
-  FedNow deposits are available on Brale accounts where FedNow has been enabled. Contact [support@brale.xyz](mailto:support@brale.xyz) to confirm enablement.
+  FedNow is on for every Brale account, on mainnet and testnet. You don't need to request enablement. Existing USD Automations already accept FedNow deposits, and any bank Address whose bank participates in FedNow can add `fednow_credit` for payouts.
 </Note>
 
 ## Prerequisites
@@ -34,7 +34,7 @@ You do not call `POST /transfers` for each deposit. Brale does not pull or debit
 
 ## Step 1: Create an Automation or reuse an existing one
 
-If you already have an `active` USD Automation for this destination, reuse it. Existing eligible virtual accounts are expected to accept FedNow without recreation, and you do not need a separate FedNow Automation.
+If you already have an `active` USD Automation for this destination, reuse it. Existing USD Automations already accept FedNow. You don't need to recreate them or create a separate FedNow Automation.
 
 To create one, send `POST /accounts/{account_id}/automations`:
 
@@ -146,7 +146,8 @@ Match a `payment.completed` event to a Transfer using the account (`data.account
         "value_type": "USD",
         "transfer_type": "fednow_credit",
         "payment_details": {
-          "received_at": "2026-10-15T16:02:11.514000Z"
+          "received_at": "2026-10-15T16:02:11.514000Z",
+          "uetr": "8a562c67-ca16-48ba-b074-65581be6f001"
         }
       },
       "destination": {
@@ -164,7 +165,7 @@ Match a `payment.completed` event to a Transfer using the account (`data.account
 }
 ```
 
-`payment_details` fields are optional and vary by rail. Wire fields such as `imad` and ACH fields such as `trace_number` do not apply to FedNow. When `status` is `complete`, `destination.transaction_id` is the onchain mint transaction.
+`payment_details` fields are optional and vary by rail. Wire fields such as `imad` and ACH fields such as `trace_number` do not apply to FedNow. Use `source.payment_details.uetr` to trace the deposit with your bank. When `status` is `complete`, `destination.transaction_id` is the onchain mint transaction.
 
 ## Test on testnet
 
