@@ -17,6 +17,7 @@ If no transfers match the filters, the API returns `200` with an empty `transfer
 | `value_type` | Currency / token on source **or** destination | Canonical API id (case-sensitive) | `USDC`, `SBC`, `usd` |
 | `transfer_type` | Blockchain on source **or** destination. Fiat rails such as `wire` and `fednow_credit` are not supported as filter values. | Canonical API id (case-sensitive) | `polygon`, `base`, `solana` |
 | `transaction_id` | On-chain transaction hash or off-chain payment reference | String (exact match, case-sensitive) | `0xdd5646ea…` |
+| `customer_reference_id` | Reference you set when you created the transfer | String, up to 255 characters (exact match, case-sensitive) | `inv-123` |
 
 <Info>
   `value_type` and `transfer_type` use canonical API identifiers. See [Value types](/coverage/value-types) and [Transfer types](/coverage/transfer-types) for the full list of valid values.
@@ -27,6 +28,10 @@ If no transfers match the filters, the API returns `200` with an empty `transfer
 Pass the full on-chain transaction hash or off-chain payment reference to find transfers that match on either the `source` or `destination` leg. The filter is exact match and case-sensitive. If no transfer matches, the API returns `200` with an empty `transfers` array.
 
 You can combine `transaction_id` with other filters — multiple filters use **AND** semantics.
+
+### Filtering by `customer_reference_id`
+
+Pass the `customer_reference_id` you sent when you [created the transfer](/api-reference/brale/create-transfer). The filter is exact match and case-sensitive, and returns only the account's own transfers. The value is not unique, so more than one transfer can match. A value longer than 255 characters returns `400`. If no transfer matches, the API returns `200` with an empty `transfers` array.
 
 ## Pagination
 
@@ -44,6 +49,13 @@ Only one of `page[after]` or `page[prev]` may be present per request. Filters pe
 
 ```bash
 curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?transaction_id=0xdd5646ea..." \
+  -H "Authorization: Bearer ${AUTH_TOKEN}"
+```
+
+### Filter by `customer_reference_id`
+
+```bash
+curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?customer_reference_id=inv-123" \
   -H "Authorization: Bearer ${AUTH_TOKEN}"
 ```
 
