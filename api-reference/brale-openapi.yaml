@@ -396,6 +396,15 @@ components:
           nullable: true
           description: Optional free-form note attached to the transfer.
           example: null
+        customer_reference_id:
+          type: string
+          nullable: true
+          description: >-
+            Your reference for this transfer, as set in `customer_reference_id` when
+            the transfer was created, or `null` when none was sent. Always `null` for
+            transfers created by Automations. Returned on the create, get, and list
+            transfer endpoints and in the `data` object of `transfer.*` webhooks.
+          example: inv-123
         brand:
           type: object
           nullable: true
@@ -2082,6 +2091,22 @@ components:
             Free-form note stored on the transfer and returned as `note`. Maximum
             255 characters. To set what the recipient sees, use `wire_memo` or
             `ach_description` instead.
+        customer_reference_id:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 255
+          pattern: '^[\x20-\x7E]+$'
+          description: >-
+            Optional reference of your own for this transfer, such as an invoice or
+            order ID. 1 to 255 printable ASCII characters. An explicit `null` is
+            treated as not sent. An invalid value (empty, too long, non-ASCII, or
+            containing a newline or other control character) returns `400` and no
+            transfer is created. Returned as `customer_reference_id` on the transfer
+            and in `transfer.*` webhooks, and usable as a filter on the list
+            transfers endpoint. Not unique and not an idempotency mechanism. Use the
+            `Idempotency-Key` header to prevent duplicates.
+          example: inv-123
       title: CreateTransfer
     CreateLinkTokenRequest:
       type: object
@@ -2702,6 +2727,18 @@ paths:
             reference. Exact match against the `transaction_id` field on either
             the source or destination leg.
           example: '0xdd5646ea…'
+        - name: customer_reference_id
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 255
+          description: >-
+            Filter transfers by the `customer_reference_id` set when they were
+            created. Exact, case-sensitive match. Combined with the other filters
+            (AND). Returns `200` with an empty `transfers` array when nothing
+            matches. A value longer than 255 characters returns `400`.
+          example: inv-123
         - name: page[size]
           in: query
           required: false
@@ -2809,6 +2846,25 @@ paths:
                     address_id: 2MhCCIHulVdXrHiEuQDJvnKbSkl
                     value_type: USD
                     transfer_type: rtp_credit
+              with_customer_reference_id:
+                summary: Stablecoin payout with your own reference
+                description: >-
+                  Sets `customer_reference_id` so you can find the transfer later
+                  with `GET /accounts/{account_id}/transfers?customer_reference_id=inv-123`,
+                  for example after a request timeout.
+                value:
+                  amount:
+                    value: '150.00'
+                    currency: USD
+                  source:
+                    address_id: 35LWXNTO2jem13nXCLyciFdi162
+                    value_type: SBC
+                    transfer_type: ethereum
+                  destination:
+                    address_id: 2MhCCIHulVdXrHiEuQDJvnKbSkl
+                    value_type: USD
+                    transfer_type: same_day_ach_credit
+                  customer_reference_id: inv-123
               fednow_payout:
                 summary: Stablecoin payout via FedNow
                 description: >-
@@ -2850,6 +2906,10 @@ paths:
 
             - `invalid_amount_currency`: `amount.currency` is not supported for
             the account (for example, `BTC`).
+
+            A `customer_reference_id` that is empty, longer than 255 characters,
+            or not printable ASCII (including a trailing newline) also returns
+            `400`, and no transfer is created.
           content:
             application/json:
               schema:
@@ -2858,7 +2918,9 @@ paths:
           description: >
             The request is valid but cannot be processed. Known cases include
             `insufficient_balance` (the source Address does not hold enough of the
-            source `value_type`) and `idempotency_key_mismatch`. After funding the
+            source `value_type`) and `idempotency_key_mismatch`. Reusing an
+            `Idempotency-Key` with a different `customer_reference_id` returns
+            `idempotency_key_mismatch`. After funding the
             source Address, retry `insufficient_balance` with the same
             `Idempotency-Key` and body.
 

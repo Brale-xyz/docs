@@ -40,6 +40,7 @@ Each source and destination includes:
 | `wire_memo` | In `destination` | string | **Wire only.** Memo or payment reference text sent with outbound wire transfers. Only applies when `destination.transfer_type` is `wire`. |
 | `ach_description` | In `destination` (payouts) or `source` (`ach_debit`) | string | **ACH only.** Short description shown after the sender name on the recipient's bank statement. Use `destination.ach_description` for `ach_credit` and `same_day_ach_credit` payouts, and `source.ach_description` for `ach_debit`. Does not apply to `wire`, `rtp_credit`, or `fednow_credit`. Only the first 10 characters are used. See [What recipients see on ACH](#what-recipients-see-on-ach). |
 | `note` | Body | string | Free-form note stored on the transfer and returned as `note`. Maximum 255 characters. To set what the recipient sees, use `wire_memo` or `ach_description` instead. |
+| `customer_reference_id` | Body | string | Your own reference for the transfer, such as an invoice or order ID. 1 to 255 printable ASCII characters. Returned on the transfer and in `transfer.*` webhooks, and usable as a list filter. See [`customer_reference_id`](#customer_reference_id). |
 
 ## Response-only fields
 
@@ -115,6 +116,35 @@ These fields appear on the payout leg when an RTP payout falls back to another r
 ```
 
 Transfer responses keep `automation_id`. For Automation-created transfers, `created_by.id` matches `automation_id`.
+
+### `customer_reference_id`
+
+`customer_reference_id` is a reference of your own that you set when you create a transfer. Use it to find the transfer later, for example when `POST /accounts/{account_id}/transfers` times out before you receive the transfer `id`.
+
+- Send 1 to 255 printable ASCII characters. Brale returns `400` and does not create the transfer when the value is empty, too long, or contains non-ASCII or control characters, including a trailing newline.
+- An explicit `null` is treated as not sent.
+- Brale returns it on the create, get, and list transfer endpoints and in the `data` object of every `transfer.*` webhook. It is `null` when you did not send one. Transfers created by Automations always return `null`.
+- It is not unique. Several transfers can share the same value.
+- It is not an idempotency mechanism. Use the `Idempotency-Key` header to prevent duplicate transfers. A retry with the same `Idempotency-Key` and the same `customer_reference_id` returns the original transfer. The same `Idempotency-Key` with a different `customer_reference_id` returns `422` with `type: "idempotency_key_mismatch"`.
+
+```json
+{
+  "amount": { "value": "150.00", "currency": "USD" },
+  "source": {
+    "address_id": "<SOURCE_ADDRESS_ID>",
+    "value_type": "SBC",
+    "transfer_type": "ethereum"
+  },
+  "destination": {
+    "address_id": "<BANK_ADDRESS_ID>",
+    "value_type": "USD",
+    "transfer_type": "same_day_ach_credit"
+  },
+  "customer_reference_id": "inv-123"
+}
+```
+
+To find the transfer, filter the list endpoint by the same value. See [Filtering by `customer_reference_id`](#filtering-by-customer_reference_id).
 
 ## Transfer scenarios: understanding `value_type` and `transfer_type`
 
@@ -617,6 +647,7 @@ All filters are **exact match** and **case-sensitive**. When you combine multipl
 | `value_type` | Currency / token on source or destination | Canonical API id | `USDC`, `SBC`, `usd` |
 | `transfer_type` | Blockchain on source or destination. Fiat rails such as `wire` and `fednow_credit` are not supported as filter values. | Canonical API id | `polygon`, `base`, `solana` |
 | `transaction_id` | On-chain transaction hash or off-chain payment reference | String (exact match) | `0xdd5646ea…` |
+| `customer_reference_id` | Reference you set when you created the transfer | String, up to 255 characters | `inv-123` |
 
 <Info>
   `value_type` and `transfer_type` use canonical identifiers listed on the [Value types](/coverage/value-types) and [Transfer types](/coverage/transfer-types) coverage pages.
@@ -634,6 +665,15 @@ If no transfers match, the API returns `200` with an empty `transfers` array.
 
 ```bash
 curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?transaction_id=<onchain_hash>" \
+  -H "Authorization: Bearer ${AUTH_TOKEN}"
+```
+
+#### Filtering by `customer_reference_id`
+
+`customer_reference_id` returns the transfers created with that exact value. The match is exact and case-sensitive, and only covers the account's own transfers. You can combine it with the other filters. A value longer than 255 characters returns `400`. If no transfer matches, the API returns `200` with an empty `transfers` array.
+
+```bash
+curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?customer_reference_id=inv-123" \
   -H "Authorization: Bearer ${AUTH_TOKEN}"
 ```
 
@@ -685,6 +725,7 @@ curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?page[size]=50&page[
 ## Reconciliation best practices
 
 - Store transfer `id`, `Idempotency-Key`, timestamps, status, and any provider references.
+- Set `customer_reference_id` to your own record ID when you create a transfer. If the create request times out, list transfers with `customer_reference_id` to find it, or retry with the same `Idempotency-Key` and body.
 - For inbound fiat-funded transfers, check `source.payment_details` to identify the sender and match payments. Wire transfers typically include `sender_name`, `sender_bank_name`, and `imad`; ACH transfers may include only a subset of these fields.
 - For outbound wire transfers, check `destination.payment_details.imad` to record the wire's IMAD for reconciliation and tracing. It may be absent immediately after the transfer is created and populated later once Brale has the underlying bank metadata.
 - For outbound ACH payouts, check `destination.payment_details.trace_number` to record the ACH trace number for reconciliation and tracing. It may be absent until the payout posts.
