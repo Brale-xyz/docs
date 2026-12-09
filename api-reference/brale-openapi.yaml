@@ -1908,6 +1908,82 @@ components:
           type: array
           items:
             type: string
+    IdempotencyErrorTransition:
+      title: IdempotencyErrorTransition
+      type: object
+      additionalProperties: false
+      description: >-
+        Idempotency-Key error. Contains the standard `ApiErrorV2` fields plus the
+        legacy `errors`, `meta`, and `links` keys. Read `type` to handle the error.
+        The `errors`, `meta`, and `links` keys are deprecated.
+      required:
+        - type
+        - errors
+      properties:
+        type:
+          type: string
+          description: >-
+            Machine-readable error type identifier. `idempotency_key_mismatch`
+            (422) or `idempotency_request_in_progress` (409).
+          example: idempotency_key_mismatch
+        status:
+          type: integer
+          example: 422
+        detail:
+          type: string
+          example: This Idempotency-Key was already used with a different request. To retry the same operation, send the same body to the same URI. Use a new Idempotency-Key only for a new operation.
+        code:
+          type: string
+          description: >-
+            `ValidationError` for `idempotency_key_mismatch`. `ConflictError` for
+            `idempotency_request_in_progress`.
+          example: ValidationError
+        values:
+          type: array
+          items:
+            type: string
+        errors:
+          type: array
+          deprecated: true
+          uniqueItems: true
+          description: >-
+            Deprecated. Legacy error list. It will be removed, with notice in the
+            changelog. Use `type` instead.
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                nullable: true
+              status:
+                type: string
+              code:
+                type: string
+              title:
+                type: string
+              detail:
+                type: string
+              source:
+                type: object
+                nullable: true
+              links:
+                type: object
+                nullable: true
+              meta:
+                type: object
+                nullable: true
+        meta:
+          type: object
+          nullable: true
+          deprecated: true
+          additionalProperties:
+            type: string
+          description: Deprecated. It will be removed, with notice in the changelog.
+        links:
+          type: object
+          nullable: true
+          deprecated: true
+          description: Deprecated. It will be removed, with notice in the changelog.
     BrandData:
       type: object
       nullable: true
@@ -2765,9 +2841,16 @@ paths:
           description: >
             The request is valid but cannot be processed. Known cases include
             `insufficient_balance` (the source Address does not hold enough of the
-            source `value_type`) and reuse of an `Idempotency-Key` with a different
-            body or URI. After funding the source Address, retry
-            `insufficient_balance` with the same `Idempotency-Key` and body.
+            source `value_type`) and `idempotency_key_mismatch`. After funding the
+            source Address, retry `insufficient_balance` with the same
+            `Idempotency-Key` and body.
+
+
+            `idempotency_key_mismatch`: the `Idempotency-Key` was already used with
+            a different request body or URI. The response uses the
+            `IdempotencyErrorTransition` schema. To retry the same operation, send
+            the same body to the same URI. Use a new `Idempotency-Key` only for a
+            new operation.
 
 
             For an `ach_debit` transfer, Brale can also reject the request when
@@ -2803,7 +2886,38 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorV2'
+                oneOf:
+                  - $ref: '#/components/schemas/ApiErrorV2'
+                  - $ref: '#/components/schemas/IdempotencyErrorTransition'
+              examples:
+                idempotency_key_mismatch:
+                  summary: Idempotency-Key reused with a different request
+                  value:
+                    type: idempotency_key_mismatch
+                    status: 422
+                    code: ValidationError
+                    detail: This Idempotency-Key was already used with a different request. To retry the same operation, send the same body to the same URI. Use a new Idempotency-Key only for a new operation.
+                    values: []
+                    links: {}
+                    meta: {}
+                    errors:
+                      - code: Unprocessable Entity
+                        id: null
+                        links: null
+                        meta: null
+                        status: '422'
+                        title: Unable to process the contained request instructions.
+                        source: null
+                        detail: This `Idempotency-Key` can't be reused with a different payload or URI
+        '409':
+          description: >
+            `idempotency_request_in_progress`: a request with the same
+            `Idempotency-Key` is still being processed. Retry later with the same
+            `Idempotency-Key` and body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdempotencyErrorTransition'
         '503':
           description: >
             `brand_identity_unavailable`: Brale can't process branded transfers

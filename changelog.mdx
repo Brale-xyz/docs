@@ -3,12 +3,16 @@ title: "Changelog"
 description: "The latest updates and improvements to the Brale platform."
 ---
 
-<Update label="2026-12-07" description="Week of December 7" tags={["New"]}>
+<Update label="2026-12-07" description="Week of December 7" tags={["New", "Update"]}>
   ## Testnet payout return simulation
 
   You can now simulate the receiving bank returning a testnet ACH or wire payout. Send `POST /accounts/{account_id}/transfers/{transfer_id}/simulations/returns` with testnet credentials that have the `transfers:write` and `network:testnet` scopes. The Transfer moves to `failed` with the production `failure` object, and Brale sends `transfer.failed`. Send an optional `code`, or omit it to use `R03` for ACH and `AC04` for wire. `R01` is not accepted.
 
   Send `refund: true` to also mint the stablecoin back to the source address. The Transfer becomes `refunding`, then `refunded`, and Brale sends `transfer.refunding` and `transfer.refunded`. To receive all three events in the production order, return the payout first and then call again with `refund: true`. See [Simulate a transfer return](/api-reference/brale/simulate-transfer-return).
+
+  ## Standard error type for idempotency errors
+
+  Idempotency-Key errors now include the standard `type`, `status`, `code`, `detail`, and `values` fields used by other API errors. Reusing a key with a different body or URI returns `422` with `type: "idempotency_key_mismatch"`. Sending a request while another request with the same key is still being processed returns `409` with `type: "idempotency_request_in_progress"`. The legacy `errors`, `meta`, and `links` keys are unchanged but deprecated. Read `type` instead of `errors[0]`. A missing `Idempotency-Key` still returns `400` in the legacy format. See [Troubleshooting](/documentation/troubleshooting#idempotency).
 </Update>
 
 <Update label="2026-11-30" description="Week of November 30" tags={["New", "Update"]}>
