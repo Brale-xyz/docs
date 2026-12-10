@@ -35,6 +35,11 @@ description: "The latest updates and improvements to the Brale platform."
   ## Plaid Link application name on relink
 
   The `client_name` you send when you [create a Plaid link token](/api-reference/brale/create-plaid-link-token) is now saved on the account. `POST /accounts/{account_id}/addresses/{address_id}/update-link-token` reuses it, so Plaid Link shows your application name instead of `Brale` when users relink. You can also send `client_name` in the update link token request body to override the saved name for that request. See [Request an updated link token](/key-concepts/addresses#request-an-updated-link-token).
+
+  ## Updates
+
+  - **USDT on Optimism:** You can now move USDT on `optimism`. See [Supported transfer types for USDT](/coverage/transfer-types#supported-transfer_type-values-for-usdt).
+  - **VeChain removed:** `vechain` is no longer a supported transfer type. See [Transfer types](/coverage/transfer-types).
 </Update>
 
 <Update label="2026-11-23" description="Week of November 23" tags={["New", "Update"]}>
