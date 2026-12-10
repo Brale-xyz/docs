@@ -35,7 +35,7 @@ If your integration uses [managed accounts](/guides/managed-accounts) or [indivi
 
 This is derived from the subscription's owner. There is no scope parameter to set when creating the subscription.
 
-To attribute an event to the correct managed account, read `data.account_id` from the payload. It is present on `payment.completed`, `address.created`, `address.ready`, `transfer.created`, `transfer.failed`, `transfer.refunding`, and `transfer.refunded`, in addition to the `account.verification.*` events that already carry it.
+To attribute an event to the correct managed account, read `data.account_id` from the payload. It is present on `payment.completed`, `address.created`, `address.ready`, `transfer.created`, `transfer.failed`, `transfer.payment_details_updated`, `transfer.refunding`, and `transfer.refunded`, in addition to the `account.verification.*` events that already carry it.
 
 Your handler should branch on `type`.
 
@@ -46,6 +46,9 @@ switch (event.type) {
     break;
   case "transfer.failed":
     await handleTransferFailed(event.data);
+    break;
+  case "transfer.payment_details_updated":
+    await handlePaymentDetailsUpdated(event);
     break;
   case "transfer.refunding":
   case "transfer.refunded":
@@ -65,6 +68,10 @@ switch (event.type) {
 }
 ```
 
+## Matching transfers with `customer_reference_id`
+
+Every `transfer.*` event carries `data.customer_reference_id`. It is the value you sent in `customer_reference_id` when you [created the transfer](/api-reference/brale/create-transfer), or `null` when you did not send one. Transfers created by Automations always have `null`. Use it to match an event to a record in your system without calling the Transfers API. See [`customer_reference_id`](/key-concepts/transfers#customer_reference_id).
+
 ## `transfer.created`
 
 Emitted when a Brale transfer is created.
@@ -83,7 +90,8 @@ Example:
     "amount": {
       "value": "100.00",
       "currency": "USD"
-    }
+    },
+    "customer_reference_id": "inv-123"
   }
 }
 ```
@@ -118,7 +126,8 @@ Example:
     "created_by": {
       "type": "automation",
       "id": "3AjRnDClEzwuCKlRioG3OXMS4pH"
-    }
+    },
+    "customer_reference_id": null
   }
 }
 ```
@@ -158,8 +167,8 @@ Example:
       "occurred_at": "2026-04-29T23:29:55.000000Z",
       "retriable": false,
       "ach_return": {
-        "code": "R01",
-        "reason": "Insufficient Funds",
+        "code": "R03",
+        "reason": "No Account/Unable to Locate Account",
         "category": "administrative"
       }
     }
@@ -221,6 +230,69 @@ How to handle it:
 - Track payout state, return classification, and any refund credit separately. Not every failed or returned payout is refunded. Use [`transfer.refunding`](#transfer-refunding) and [`transfer.refunded`](#transfer-refunded) to track a refund.
 - Do not assume event ordering. Retrieve the [latest transfer](/api-reference/brale/get-transfer) when you need to reconcile its current state.
 
+## `transfer.payment_details_updated`
+
+Emitted when the bank reference for an outbound wire or ACH payout becomes available. Use the reference to trace the payout with your bank.
+
+The IMAD, OMAD, and trace number often arrive after the payout completes, so [`transfer.completed`](#transfer-completed) does not carry them. This event delivers them without polling [Get a transfer](/api-reference/brale/get-transfer).
+
+| Payout rail | When Brale sends the event |
+| --- | --- |
+| Wire (`wire`) | When the IMAD is first available. If the OMAD becomes available later, Brale sends the event again with a different event `id`. An OMAD that is available before the IMAD is included in the first event. |
+| ACH (`ach_credit`, `same_day_ach_credit`) | Once, when the trace number is first available. |
+
+A wire payout produces this event at most twice. An ACH payout produces it once. Brale does not send this event for FedNow payouts. Use `destination.payment_details.uetr` from [Get a transfer](/api-reference/brale/get-transfer#fednow-transfers) instead.
+
+Example (wire, illustrative):
+
+```json
+{
+  "id": "36KppWTv5aspzhU8QrTzhJqmHUo:payment_details:omad",
+  "type": "transfer.payment_details_updated",
+  "created": "2026-12-03T19:31:06.000000Z",
+  "data": {
+    "id": "36KppWTv5aspzhU8QrTzhJqmHUo",
+    "account_id": "3Ar9BnQCKIrB3SYjKGBzCtFs6XL",
+    "status": "complete",
+    "kind": "burn",
+    "amount": {
+      "value": "100.00",
+      "currency": "USD"
+    },
+    "source": {
+      "value_type": "SBC",
+      "transfer_type": "base",
+      "address_id": "2VZvtmVc2j3gQ80CTlcuQXbGrwC"
+    },
+    "destination": {
+      "value_type": "USD",
+      "transfer_type": "wire",
+      "address_id": "2VZw1Kq9YdPz3hL0mN5sR8tUvXa",
+      "payment_details": {
+        "imad": "20261203XOIZJDPP953495",
+        "omad": "20261203QMGFT015001234",
+        "trace_number": null,
+        "uetr": null,
+        "sent_at": "2026-12-03T19:30:58.000000Z"
+      }
+    }
+  }
+}
+```
+
+Notes:
+
+- The event `id` is the transfer ID with a `:payment_details` suffix. When the payload includes the wire OMAD, the suffix is `:payment_details:omad`. The two events for one wire have different `id` values, so deduplicating on `id` keeps both.
+- `data.id` is the transfer ID without a suffix. It matches the `data.id` on the other `transfer.*` events for the same transfer.
+- `data.destination.payment_details` has the same fields and values as `destination.payment_details` from [Get a transfer](/api-reference/brale/get-transfer). See [`destination.payment_details`](/key-concepts/transfers#destinationpayment_details).
+- `data.status` is the transfer's current status when Brale builds the event.
+- `created` is the time the payment details were last updated.
+- Delivery order is not guaranteed. When the reference is available as the payout completes, you can receive this event before `transfer.completed`.
+- Only this event includes `destination.payment_details`. Other `transfer.*` payloads are unchanged.
+- Testnet offramps do not create a bank payout, so they never produce this event.
+- Subscriptions that use the `transfer.*` wildcard receive this event automatically. Subscriptions that list event types by name must add `transfer.payment_details_updated`.
+- Additional fields may be present as the transfer schema evolves. Your integration should ignore unknown fields.
+
 ## Refund events
 
 Brale reports the refund lifecycle with two events in the transfer family. They are separate from `transfer.failed`:
@@ -238,6 +310,8 @@ Refund events apply to a redemption (stablecoin to fiat payout) whose payout was
 After the refund starts, the transfer's status is `refunding` and then `refunded`. Brale does not send `transfer.completed`, `transfer.failed`, or `transfer.canceled` for the transfer after that point.
 
 A failed or returned payout is not automatically followed by a refund. Do not wait for `transfer.refunding` or `transfer.refunded` after every `transfer.failed`.
+
+To test this sequence on testnet, use [Simulate a transfer return](/api-reference/brale/simulate-transfer-return) on an ACH or wire payout. Return the payout without a refund first, then call again with `refund: true`. A single call with `refund: true` sends `transfer.refunding` and `transfer.refunded`, but not `transfer.failed`.
 
 Subscriptions that use the `transfer.*` wildcard already receive both refund events. Subscriptions that list event types by name receive them only after you add `transfer.refunding` and `transfer.refunded`. See [Subscribe to refund events](/webhooks/subscription-api-reference#subscribe-to-refund-events).
 
@@ -335,6 +409,7 @@ Both refund events carry the transfer resource in `data`:
 | `data.status` | `refunding` or `refunded`. |
 | `data.amount` | Transfer amount (`value`, `currency`). |
 | `data.source`, `data.destination` | Transfer legs, when available. |
+| `data.customer_reference_id` | Your reference from transfer creation, or `null`. |
 | `data.failure` | The original payout failure, in the same shape as [the transfer `failure` field](/api-reference/brale/get-transfer#failure). Can be `null`. |
 
 Ignore unknown fields in `data`. Retrieve the [latest transfer](/api-reference/brale/get-transfer) when you need its current state.
@@ -400,7 +475,7 @@ Notes:
 - `data.id` is a payment ID. It is not a Transfer ID. Brale creates a separate Transfer for Automation deposits.
 - `payment.completed` means Brale received the fiat payment. It does not mean the stablecoin mint was delivered. Use [`transfer.completed`](#transfer-completed) or the Transfer's `status` for that.
 - `data.type` identifies the payment rail. The example shows a wire. For FedNow deposits, do not hard-code an expected `data.type` value. Correlate with the Transfer instead.
-- To find the Transfer for an Automation deposit, list Transfers with `automation_id` and `transfer_type` (for example, `transfer_type=fednow_credit`), then match `data.account_id`, the amount, and `source.payment_details.received_at`. See [Receive FedNow deposits](/guides/fednow-inbound#find-the-transfer).
+- To find the Transfer for an Automation deposit, list Transfers by `automation_id`, then check `source.transfer_type` on each Transfer (for example, `fednow_credit`). Match `data.account_id`, the amount, and `source.payment_details.received_at`. The `transfer_type` query parameter filters by blockchain only. See [Receive FedNow deposits](/guides/fednow-inbound#find-the-transfer).
 - Brale also emits `payment.completed` for inbound payments created by [Simulate an Automation deposit](/api-reference/brale/simulate-automation-deposit) on testnet. There is no simulation-specific webhook type, so the same handler covers simulated and real deposits.
 
 ## `transfer.canceled`
@@ -560,14 +635,21 @@ Example:
         "document_type": "business_document",
         "display_name": "Certificate of Good Standing",
         "status": "pending_upload",
-        "person_label": null
+        "person_label": null,
+        "rejection_reasons": null
       },
       {
         "document_kind": "government_photo_id",
         "document_type": "individual_document",
         "display_name": "Government-issued photo ID",
         "status": "pending_upload",
-        "person_label": "Jane Doe"
+        "person_label": "Jane Doe",
+        "rejection_reasons": [
+          {
+            "code": "identity_document_image_unclear",
+            "message": "The identity document image is too blurry to read."
+          }
+        ]
       }
     ]
   }
@@ -579,6 +661,7 @@ Notes:
 - Treat `data.account_id` as the account ID.
 - Each entry in `data.documents` describes a required document. `status` is `pending_upload` until the document is submitted.
 - Include `person_label` when staging individual (KYC) documents.
+- `rejection_reasons` explains why a previous upload for that document was declined, as a list of `code` and `message` pairs. It is set when a photo ID is requested again after a declined upload, and `null` otherwise. The codes match the `rejection_reasons` on [List Verification Documents](/api-reference/brale/list-verification-documents#rejection-reasons).
 - Your integration should ignore unknown fields.
 
 ## `account.verification.completed`

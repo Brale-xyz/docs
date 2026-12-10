@@ -70,7 +70,7 @@ curl --request POST \
 | ---------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------- |
 | First successful call                    | `201`: `Created`              | Normal JSON response                                                          |
 | Retry with _same_ key, URI, and body while Brale still holds the cached response | `201`: `Created` | Same JSON as first call |
-| Retry with same key but _different_ body | `422`: `Unprocessable Entity` | `{ "This Idempotency-Key can't be reused with a different payload or URI"" }` |
+| Retry with same key but _different_ body or URI | `422`: `Unprocessable Entity` | Error with `type: "idempotency_key_mismatch"`. See [Troubleshooting](/documentation/troubleshooting#idempotency) for the error fields. |
 
 ## When to reuse the same key vs. generate a new one
 
@@ -91,7 +91,7 @@ curl --request POST \
 | --------------------------------------------------------- | ---------------------------------- |
 | Fixing a validation error before resubmitting             | New key                            |
 | Intentionally initiating the same operation a second time | New key                            |
-| `422 idempotency_key_mismatch`                            | New key — and fix the request body |
+| `422 idempotency_key_mismatch`                            | New key for a changed request. To retry the original operation, send its body to the same URI with the same key. |
 
 ### Insufficient balance
 
@@ -126,7 +126,7 @@ Reuse the original key while the outcome is unresolved. If you can't resolve it,
 
 Brale doesn't handle every error the same way for a key. Retry an error with the same key only when its documentation says so. For example, after the source Address is funded, retry `422 insufficient_balance` with the same key and body (see [Insufficient balance](#insufficient-balance)). Errors that require a change to the request need a new key.
 
-If a retry with the same key returns `409`, keep the same key and retry with backoff. If `409` persists, contact [support@brale.xyz](mailto:support@brale.xyz) before you submit a new operation.
+A `409` with `type: "idempotency_request_in_progress"` means a request with the same key is still being processed. Keep the same key and body and retry later, with backoff. If `409` persists, contact [support@brale.xyz](mailto:support@brale.xyz) before you submit a new operation. See [Troubleshooting](/documentation/troubleshooting#idempotency) for the error fields.
 
 ### Failed requests and failed transfers
 
@@ -137,7 +137,7 @@ A failed create request and a failed transfer are different outcomes:
 
 ### Unresolved outcomes
 
-The API doesn't offer a transfer lookup by idempotency key. Use a same-key retry to resolve an ambiguous create request, and use [List transfers](/key-concepts/transfers#listing-transfers) to review recent transfers on the account. `transaction_id` on a transfer's `source` or `destination` is populated by Brale once the leg is submitted. It isn't a field you send when you create a transfer.
+The API doesn't offer a transfer lookup by idempotency key. Use a same-key retry to resolve an ambiguous create request. If you set a [`customer_reference_id`](/key-concepts/transfers#customer_reference_id) on the create request, you can also [filter List transfers by it](/key-concepts/transfers#filtering-by-customer_reference_id). Otherwise, use [List transfers](/key-concepts/transfers#listing-transfers) to review recent transfers on the account. `transaction_id` on a transfer's `source` or `destination` is populated by Brale once the leg is submitted. It isn't a field you send when you create a transfer.
 
 If you still can't confirm whether Brale created the transfer, contact [support@brale.xyz](mailto:support@brale.xyz) before you submit a new operation with a new key.
 
@@ -146,8 +146,8 @@ If you still can't confirm whether Brale created the transfer, contact [support@
 | Error                            | Likely cause                            | Fix                                        |
 | -------------------------------- | --------------------------------------- | ------------------------------------------ |
 | `400`: `Missing Idempotency-Key` | Header omitted on POST                  | Add a unique key (UUID).                   |
-| `422`: `Unprocessable Entity`    | Re-used key with different request body | Generate a fresh key per _logical_ action. |
-| `409`: `Conflict`                | Retry conflicts with the same key       | Retry with the same key and backoff. Contact support if it persists. |
+| `422`: `idempotency_key_mismatch` | Re-used key with different request body or URI | Resend the original body to the same URI, or use a new key for a new operation. |
+| `409`: `idempotency_request_in_progress` | A request with the same key is still being processed | Retry later with the same key and body. Contact support if it persists. |
 
 ## Best Practices
 
