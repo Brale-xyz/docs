@@ -69,9 +69,9 @@ The object is optional and may not be present on every transfer. Wire transfers 
 
 `destination.payment_details` appears when Brale has underlying payment metadata to expose for the destination leg of a transfer. This is primarily relevant for outbound wire, ACH, and FedNow transfers (stablecoin-to-fiat offramps and payouts).
 
-The object is optional and may be absent immediately after a transfer is created. For outbound wires, the IMAD is assigned by the sending bank and may not be available until after the wire has been submitted. For outbound ACH payouts, the trace number is assigned when the payout posts. For outbound FedNow payouts, the UETR is available once the payout posts. Brale populates `destination.payment_details` later when the underlying bank metadata arrives.
+The object is optional and may be absent immediately after a transfer is created. For outbound wires, the IMAD is assigned by the sending bank and may not be available until after the wire has been submitted. For outbound ACH payouts, the trace number is assigned when the payout posts. For outbound FedNow payouts, the UETR is available once the payout posts. Brale populates `destination.payment_details` later when the underlying bank metadata arrives. An outbound wire's IMAD typically appears about 24 hours (roughly one business day) after the wire is sent. The OMAD can arrive later than the IMAD. FedNow payouts that posted before Brale added `uetr` return `uetr: null`.
 
-To be notified when a wire IMAD, wire OMAD, or ACH trace number arrives, subscribe to [`transfer.payment_details_updated`](/webhooks/webhook-events#transferpayment_details_updated). Its `data.destination.payment_details` matches this object.
+To be notified when a wire IMAD, wire OMAD, or ACH trace number arrives, subscribe to [`transfer.payment_details_updated`](/webhooks/webhook-events#transferpayment_details_updated). Its `data.destination.payment_details` matches this object. If a wire reference is still missing more than one business day after the wire was sent, contact [support@brale.xyz](mailto:support@brale.xyz) with the transfer ID.
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
@@ -391,7 +391,7 @@ Send USD over FedNow from stablecoins held in a funded Brale internal Address. T
 }
 ```
 
-`wire_memo` and `destination.payment_details.imad` are wire-only and do not apply to FedNow. To trace a FedNow payout with your bank, use `destination.payment_details.uetr`. It is populated once the payout posts. Inbound FedNow deposits do not use `POST /transfers`. Brale creates those Transfers from an [Automation](/guides/fednow-inbound). See [Send FedNow payouts](/guides/fednow-outbound) for recipient setup, status tracking, and safe retries.
+`wire_memo` and `destination.payment_details.imad` are wire-only and do not apply to FedNow. To trace a FedNow payout with your bank, use `destination.payment_details.uetr`. It is populated once the payout posts. FedNow payouts that posted before Brale added `uetr` return `uetr: null`. Inbound FedNow deposits do not use `POST /transfers`. Brale creates those Transfers from an [Automation](/guides/fednow-inbound). See [Send FedNow payouts](/guides/fednow-outbound) for recipient setup, status tracking, and safe retries.
 
 ## Stablecoin Swaps
 
@@ -727,7 +727,7 @@ curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?page[size]=50&page[
 - Store transfer `id`, `Idempotency-Key`, timestamps, status, and any provider references.
 - Set `customer_reference_id` to your own record ID when you create a transfer. If the create request times out, list transfers with `customer_reference_id` to find it, or retry with the same `Idempotency-Key` and body.
 - For inbound fiat-funded transfers, check `source.payment_details` to identify the sender and match payments. Wire transfers typically include `sender_name`, `sender_bank_name`, and `imad`; ACH transfers may include only a subset of these fields.
-- For outbound wire transfers, check `destination.payment_details.imad` to record the wire's IMAD for reconciliation and tracing. It may be absent immediately after the transfer is created and populated later once Brale has the underlying bank metadata.
+- For outbound wire transfers, check `destination.payment_details.imad` to record the wire's IMAD for reconciliation and tracing. It may be absent immediately after the transfer is created. It typically appears about 24 hours (roughly one business day) after the wire is sent.
 - For outbound ACH payouts, check `destination.payment_details.trace_number` to record the ACH trace number for reconciliation and tracing. It may be absent until the payout posts.
 - For FedNow, correlate inbound deposits with `automation_id` and check `source.transfer_type` on each Transfer. Record `source.payment_details.uetr` (inbound) or `destination.payment_details.uetr` (outbound) to trace the payment with your bank. The UETR traces the payment. It does not confirm settlement. Do not expect wire `imad` or ACH `trace_number` on FedNow legs. Payment IDs from `payment.completed` are not Transfer IDs.
 - Poll with backoff; avoid tight loops. Reuse the same `Idempotency-Key` when retrying the same logical transfer.

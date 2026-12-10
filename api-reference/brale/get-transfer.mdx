@@ -85,7 +85,7 @@ See [Transfers — `source.payment_details`](/key-concepts/transfers#sourcepayme
 
 Transfer responses may include an optional `destination.payment_details` object when Brale has underlying payment metadata to expose for the destination leg of a transfer. This is primarily relevant for outbound wire, ACH, and FedNow transfers (stablecoin-to-fiat offramps and payouts).
 
-The object is optional and may be absent immediately after a transfer is created. For outbound wires, the IMAD is assigned by the sending bank and may not be available until after the wire has been submitted. For outbound ACH payouts, the trace number is assigned when the payout posts. For outbound FedNow payouts, the UETR is available once the payout posts. Brale populates these fields later when the underlying bank metadata arrives.
+The object is optional and may be absent immediately after a transfer is created. For outbound wires, the IMAD is assigned by the sending bank and may not be available until after the wire has been submitted. For outbound ACH payouts, the trace number is assigned when the payout posts. For outbound FedNow payouts, the UETR is available once the payout posts. Brale populates these fields later when the underlying bank metadata arrives. An outbound wire's IMAD typically appears about 24 hours (roughly one business day) after the wire is sent. The OMAD can arrive later than the IMAD. FedNow payouts that posted before Brale added `uetr` return `uetr: null`. To receive wire IMADs, wire OMADs, and ACH trace numbers without polling, subscribe to [`transfer.payment_details_updated`](/webhooks/webhook-events#transferpayment_details_updated).
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
