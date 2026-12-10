@@ -42,6 +42,7 @@
         "pages": [
           "documentation/introduction",
           "documentation/troubleshooting",
+          "documentation/dashboard-security",
           {
             "group": "API Design",
             "pages": [
