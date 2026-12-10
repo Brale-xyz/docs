@@ -25,7 +25,9 @@ Use this checklist when integrating and operating at volume.
 - If a request with the same Idempotency-Key is still being processed, Brale returns `409` with `type: "idempotency_request_in_progress"`. Retry later with the same key and body.
 - Both errors include the standard `type`, `status`, `code`, `detail`, and `values` fields. They also keep the legacy `errors`, `meta`, and `links` keys, which are deprecated. Read `type` instead of `errors[0]`.
 - Do not send Idempotency-Key on GETs.
-- Best practice: generate one UUID per logical action and persist it so retries reuse the same key.
+- Best practice: generate one UUID per logical action and persist it so retries reuse the same key. Reuse a key only to retry the same URI and body.
+- Brale retains keys for 24 hours from the first request. After that, a request with the same key may be processed as a new operation.
+- Save the transfer `id` from successful responses. If a request times out, check the transfer status before you retry. See [Idempotency](/key-concepts/idempotency#retrying-after-a-timeout).
 
 ## IDs (account_id vs address_id)
 
