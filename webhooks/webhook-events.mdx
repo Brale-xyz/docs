@@ -72,6 +72,15 @@ switch (event.type) {
 
 Every `transfer.*` event carries `data.customer_reference_id`. It is the value you sent in `customer_reference_id` when you [created the transfer](/api-reference/brale/create-transfer), or `null` when you did not send one. Transfers created by Automations always have `null`. Use it to match an event to a record in your system without calling the Transfers API. See [`customer_reference_id`](/key-concepts/transfers#customer_reference_id).
 
+## Linking payments and transfers
+
+Brale links a fiat payment and the transfer it belongs to in both directions:
+
+- `payment.completed` carries `data.transfer_id`, the ID of the transfer the payment funds or pays out. It is `null` when the payment does not belong to a transfer.
+- `transfer.created`, `transfer.completed`, `transfer.failed`, `transfer.refunding`, and `transfer.refunded` carry `payment_id` on the fiat leg: `data.source.payment_id` for fiat-funded mints and `data.destination.payment_id` for payouts. It matches `data.id` of `payment.completed`. When the leg has no payment, Brale omits the `payment_id` key.
+
+The Transfers API returns the same `payment_id` on the transfer. See [`payment_id`](/key-concepts/transfers#payment_id).
+
 ## `transfer.created`
 
 Emitted when a Brale transfer is created.
@@ -463,6 +472,7 @@ Example:
     },
     "direction": "inbound",
     "type": "wire",
+    "transfer_id": "36KyrNktBXtnjfObINf5AjxvUlK",
     "inserted_at": "2026-04-28T20:00:00.000000Z",
     "updated_at": "2026-04-28T21:30:00.000000Z"
   }
@@ -473,9 +483,10 @@ Notes:
 
 - `data.account_id` identifies the account the payment belongs to. Managing accounts use this to attribute events to a specific managed account.
 - `data.id` is a payment ID. It is not a Transfer ID. Brale creates a separate Transfer for Automation deposits.
+- `data.transfer_id` is the ID of the transfer the payment belongs to, such as the mint for an Automation deposit or ACH debit, or the payout for a stablecoin-to-fiat transfer. It is `null` when the payment does not belong to a transfer. The transfer's `source.payment_id` or `destination.payment_id` matches `data.id`.
 - `payment.completed` means Brale received the fiat payment. It does not mean the stablecoin mint was delivered. Use [`transfer.completed`](#transfer-completed) or the Transfer's `status` for that.
 - `data.type` identifies the payment rail. The example shows a wire. For FedNow deposits, do not hard-code an expected `data.type` value. Correlate with the Transfer instead.
-- To find the Transfer for an Automation deposit, list Transfers by `automation_id`, then check `source.transfer_type` on each Transfer (for example, `fednow_credit`). Match `data.account_id`, the amount, and `source.payment_details.received_at`. The `transfer_type` query parameter filters by blockchain only. See [Receive FedNow deposits](/guides/fednow-inbound#find-the-transfer).
+- To find the Transfer for an Automation deposit, fetch it with `data.transfer_id`. See [Receive FedNow deposits](/guides/fednow-inbound#find-the-transfer).
 - Brale also emits `payment.completed` for inbound payments created by [Simulate an Automation deposit](/api-reference/brale/simulate-automation-deposit) on testnet. There is no simulation-specific webhook type, so the same handler covers simulated and real deposits.
 
 ## `transfer.canceled`

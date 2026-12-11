@@ -525,6 +525,16 @@ components:
             responses once the leg has been submitted to the network. Not included
             in create requests.
           example: '0xdd5646ea…'
+        payment_id:
+          type: string
+          nullable: true
+          description: >-
+            Response-only. ID of the payment linked to this fiat leg. Matches `data.id`
+            of the `payment.completed` webhook. Appears on `source` for fiat-funded
+            mints and on `destination` for fiat payouts. `null` when the fiat leg has
+            no payment yet. After an RTP payout falls back to ACH, this is the ID of
+            the replacement payment. Not accepted in create requests.
+          example: 36KY8ISwYDFHL3tVTNYTHPzpppp
         payment_details:
           $ref: '#/components/schemas/PaymentDetails'
       required:
