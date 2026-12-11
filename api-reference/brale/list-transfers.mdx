@@ -91,7 +91,7 @@ curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?automation_id=35kVg
   -H "Authorization: Bearer ${AUTH_TOKEN}"
 ```
 
-The payment ID in a `payment.completed` webhook is not a Transfer ID. See [Receive FedNow deposits](/guides/fednow-inbound#find-the-transfer) to correlate the two.
+The payment ID in a `payment.completed` webhook is not a Transfer ID. Read `data.transfer_id` from the webhook to get the Transfer ID, or match the payment ID to `source.payment_id` on each Transfer. See [Receive FedNow deposits](/guides/fednow-inbound#find-the-transfer).
 
 ### Combined filters
 

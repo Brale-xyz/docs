@@ -4,6 +4,10 @@ description: "The latest updates and improvements to the Brale platform."
 ---
 
 <Update label="2026-12-07" description="Week of December 7" tags={["New", "Update"]}>
+  ## Payment and transfer IDs linked
+
+  `payment.completed` now includes `data.transfer_id`, the ID of the transfer the payment belongs to, or `null` when the payment does not belong to a transfer. Transfer responses from the create, get, and list endpoints now include `payment_id` on the fiat leg: `source.payment_id` for fiat-funded mints and `destination.payment_id` for payouts. It matches `data.id` of `payment.completed` and is `null` when the leg has no payment. After an RTP payout falls back to ACH, it is the replacement payment's ID. The `transfer.created`, `transfer.completed`, `transfer.failed`, `transfer.refunding`, and `transfer.refunded` webhooks include the same `payment_id` on the fiat leg, and omit the key when there is no payment. You no longer need to match deposits to transfers by account, amount, and time. See [`payment_id`](/key-concepts/transfers#payment_id).
+
   ## Customer reference on transfers
 
   You can now send an optional `customer_reference_id` when you create a transfer with `POST /accounts/{account_id}/transfers`. Use your own invoice or order ID, so you can find the transfer if the create request times out. The value must be 1 to 255 printable ASCII characters. An invalid value returns `400` and no transfer is created.

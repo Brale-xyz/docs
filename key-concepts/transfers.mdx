@@ -84,6 +84,20 @@ To be notified when a wire IMAD, wire OMAD, or ACH trace number arrives, subscri
   `destination.payment_details` is a response-only field. It is not accepted as input when creating a transfer. Do not confuse it with `destination.wire_memo`, which remains a request field for outbound wire transfers.
 </Note>
 
+### `payment_id`
+
+`payment_id` is the ID of the payment linked to the fiat leg of a transfer. It matches `data.id` of the [`payment.completed`](/webhooks/webhook-events#paymentcompleted) webhook. The create, get, and list transfer endpoints return it.
+
+| Transfer | Field |
+| :--- | :--- |
+| Fiat-funded mint, such as an Automation deposit or ACH debit | `source.payment_id` |
+| Fiat payout (stablecoin to USD) | `destination.payment_id` |
+
+- `payment_id` is `null` on a fiat leg that has no payment yet.
+- After an RTP payout falls back to ACH, `destination.payment_id` is the ID of the replacement ACH payment.
+- `payment_id` is response-only. It is not accepted when you create a transfer.
+- `payment.completed` carries the reverse link in `data.transfer_id`.
+
 ### Rail fallback fields
 
 These fields appear on the payout leg when an RTP payout falls back to another rail. `payment_details` also carries the rail references of the replacement payout, such as `trace_number` and `sent_at` for an ACH fallback, once they are available.
@@ -730,6 +744,7 @@ curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?page[size]=50&page[
 - For outbound wire transfers, check `destination.payment_details.imad` to record the wire's IMAD for reconciliation and tracing. It may be absent immediately after the transfer is created and populated later once Brale has the underlying bank metadata.
 - For outbound ACH payouts, check `destination.payment_details.trace_number` to record the ACH trace number for reconciliation and tracing. It may be absent until the payout posts.
 - For FedNow, correlate inbound deposits with `automation_id` and check `source.transfer_type` on each Transfer. Record `source.payment_details.uetr` (inbound) or `destination.payment_details.uetr` (outbound) to trace the payment with your bank. The UETR traces the payment. It does not confirm settlement. Do not expect wire `imad` or ACH `trace_number` on FedNow legs. Payment IDs from `payment.completed` are not Transfer IDs.
+- To link a payment and a transfer, read `data.transfer_id` from `payment.completed`, or `source.payment_id` (fiat-funded mints) and `destination.payment_id` (payouts) on the transfer. See [`payment_id`](#payment_id).
 - Poll with backoff; avoid tight loops. Reuse the same `Idempotency-Key` when retrying the same logical transfer.
 - On 401, refresh the token and retry idempotently.
 - Production integrations can subscribe to [`transfer.completed`](/webhooks/webhook-events#transfer-completed) and [`transfer.failed`](/webhooks/webhook-events#transfer-failed) [webhooks](/webhooks/overview) to receive signed events when a transfer reaches `complete` or `failed`. Use polling or retrieval endpoints for development, fallback handling, and reconciliation.
