@@ -14,7 +14,7 @@ You can filter the results using the following query parameters:
 | --------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `address`       | string            | Filters results to addresses whose onchain address exactly matches the provided value (e.g., an EVM or Solana address). |
 | `type`          | enum              | Filter by address type: `internal` \| `external`.                                                                  |
-| `transfer_type` | enum (repeatable) | Filter by one or more transfer types (e.g., `ethereum`, `base`, `solana`, `stellar`).                              |
+| `transfer_type` | enum (repeatable) | Filter by one or more transfer types: a chain (e.g., `ethereum`, `base`, `solana`, `stellar`) or a fiat transfer type (`wire`, `ach_credit`, `same_day_ach_credit`, `ach_debit`, `fednow_credit`). An address matches if it supports any of them, as a source or a destination. |
 
 <Tip>
 If you already know the onchain address you are looking for, you can filter the addresses list by passing the exact address in the `address` query parameter. This is useful when you need to resolve an onchain address to its Brale `address_id`.

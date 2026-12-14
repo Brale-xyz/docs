@@ -14,10 +14,12 @@ If no transfers match the filters, the API returns `200` with an empty `transfer
 | Parameter | Filters by | Format | Example |
 | :--- | :--- | :--- | :--- |
 | `automation_id` | Automation that created the transfer | KSUID (27-char string) | `2MhCCIHuK4TGVgT9a4loQzJx1rj` |
-| `value_type` | Currency / token on source **or** destination | Canonical API id (case-sensitive) | `USDC`, `SBC`, `usd` |
-| `transfer_type` | Blockchain on source **or** destination. Fiat rails such as `wire` and `fednow_credit` are not supported as filter values. | Canonical API id (case-sensitive) | `polygon`, `base`, `solana` |
+| `value_type` | Token on source **or** destination, or `USD` for transfers with a fiat side | Canonical API id | `USDC`, `SBC`, `USD` |
+| `transfer_type` | Blockchain on source **or** destination, or a fiat transfer type. See [Filtering by fiat transfer type](#filtering-by-fiat-transfer-type). | Canonical API id | `polygon`, `base`, `wire`, `ach_credit` |
 | `transaction_id` | On-chain transaction hash or off-chain payment reference | String (exact match, case-sensitive) | `0xdd5646ea…` |
 | `customer_reference_id` | Reference you set when you created the transfer | String, up to 255 characters (exact match, case-sensitive) | `inv-123` |
+| `updated_from` | Transfers whose `updated_at` is on or after this UTC day | `YYYY-MM-DD`, within the last 31 days | `2026-12-01` |
+| `updated_to` | Transfers whose `updated_at` is on or before this UTC day. Requires `updated_from`. | `YYYY-MM-DD` | `2026-12-07` |
 
 <Info>
   `value_type` and `transfer_type` use canonical API identifiers. See [Value types](/coverage/value-types) and [Transfer types](/coverage/transfer-types) for the full list of valid values.
@@ -32,6 +34,56 @@ You can combine `transaction_id` with other filters — multiple filters use **A
 ### Filtering by `customer_reference_id`
 
 Pass the `customer_reference_id` you sent when you [created the transfer](/api-reference/brale/create-transfer). The filter is exact match and case-sensitive, and returns only the account's own transfers. The value is not unique, so more than one transfer can match. A value longer than 255 characters returns `400`. If no transfer matches, the API returns `200` with an empty `transfers` array.
+
+### Filtering by fiat transfer type
+
+`transfer_type` accepts these fiat transfer types:
+
+| Value | Matches |
+| :--- | :--- |
+| `ach_credit` | Standard ACH payouts |
+| `same_day_ach_credit` | Same-day ACH payouts |
+| `ach_debit` | Standard ACH debits |
+| `ach` | Any standard ACH transfer |
+| `wire` | Wires in either direction |
+| `fednow_credit` | FedNow payments in either direction |
+
+`value_type=USD` matches transfers with a fiat side. A refund mint matches `wire` and `USD`, because the response shows it with a wire source.
+
+<Warning>
+  Brale applies fiat `transfer_type` values and `value_type=USD` after paging, like the `status` filter. A page can hold fewer than `page[size]` transfers, or none. Keep following `pagination.next` until it is absent. Chain and token filters are applied before paging.
+</Warning>
+
+### Filtering by `updated_from` and `updated_to`
+
+Use `updated_from` and `updated_to` to pick up transfers that changed in a window, for example to reconcile ACH returns after a payout completed. Both take a whole UTC day as `YYYY-MM-DD`, and both days are included.
+
+- `updated_at` is the latest change to any part of the transfer: its on-chain transactions, its bank payment, or the refund of that payment.
+- A transfer is returned only for the day of its latest change.
+- Results stay ordered by `created_at`, newest first.
+- `updated_from` must be within the last 31 days.
+- `updated_to` requires `updated_from`.
+- Changes to `payment_details` (IMAD, OMAD, trace number) do not move `updated_at`. Subscribe to [`transfer.payment_details_updated`](/webhooks/webhook-events#transferpayment_details_updated) for those.
+
+An invalid window returns `400` with `code: "ValidationError"` and the offending parameter names in `values`:
+
+| `type` | Cause |
+| :--- | :--- |
+| `invalid_updated_from` | `updated_from` is not a date in `YYYY-MM-DD` format. |
+| `invalid_updated_to` | `updated_to` is not a date in `YYYY-MM-DD` format. |
+| `updated_from_required` | `updated_to` was sent without `updated_from`. |
+| `invalid_updated_range` | `updated_from` is after `updated_to`. |
+| `updated_from_too_old` | `updated_from` is more than 31 days ago. |
+
+```json title="400 response"
+{
+  "type": "updated_from_too_old",
+  "status": 400,
+  "code": "ValidationError",
+  "detail": "updated_from must be within the last 31 days.",
+  "values": ["updated_from"]
+}
+```
 
 ## Pagination
 
@@ -80,14 +132,23 @@ curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?transfer_type=polyg
   -H "Authorization: Bearer ${AUTH_TOKEN}"
 ```
 
+### Fiat payouts updated in a window
+
+Return wire transfers that changed between December 1 and December 7, 2026 (UTC):
+
+```bash
+curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?transfer_type=wire&updated_from=2026-12-01&updated_to=2026-12-07" \
+  -H "Authorization: Bearer ${AUTH_TOKEN}"
+```
+
 ### FedNow Transfers for an Automation
 
 Inbound FedNow deposits create Transfers with `source.transfer_type: "fednow_credit"` and the Automation's `automation_id`. Outbound FedNow payouts have `destination.transfer_type: "fednow_credit"`.
 
-The `transfer_type` query parameter filters by blockchain only. Fiat rails such as `fednow_credit`, `same_day_ach_credit`, and `wire` are not supported as filter values. Filter by `automation_id` (inbound) or `address_id` (outbound), then check `source.transfer_type` or `destination.transfer_type` on each Transfer.
+Combine `automation_id` with `transfer_type=fednow_credit` to list an Automation's FedNow Transfers. Pages can be short, so keep following `pagination.next`.
 
 ```bash
-curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?automation_id=35kVg1llbsOBYvx9XKr9eOtsD9z" \
+curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?automation_id=35kVg1llbsOBYvx9XKr9eOtsD9z&transfer_type=fednow_credit" \
   -H "Authorization: Bearer ${AUTH_TOKEN}"
 ```
 

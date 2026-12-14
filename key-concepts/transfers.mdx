@@ -644,16 +644,28 @@ All filters are **exact match** and **case-sensitive**. When you combine multipl
 | Parameter | Filters by | Format | Example |
 | :--- | :--- | :--- | :--- |
 | `automation_id` | Automation that created the transfer | KSUID | `2MhCCIHuK4TGVgT9a4loQzJx1rj` |
-| `value_type` | Currency / token on source or destination | Canonical API id | `USDC`, `SBC`, `usd` |
-| `transfer_type` | Blockchain on source or destination. Fiat rails such as `wire` and `fednow_credit` are not supported as filter values. | Canonical API id | `polygon`, `base`, `solana` |
+| `value_type` | Token on source or destination, or `USD` for transfers with a fiat side | Canonical API id | `USDC`, `SBC`, `USD` |
+| `transfer_type` | Blockchain on source or destination, or a fiat transfer type: `ach`, `ach_credit`, `ach_debit`, `same_day_ach_credit`, `wire`, `fednow_credit` | Canonical API id | `polygon`, `base`, `wire` |
 | `transaction_id` | On-chain transaction hash or off-chain payment reference | String (exact match) | `0xdd5646ea…` |
 | `customer_reference_id` | Reference you set when you created the transfer | String, up to 255 characters | `inv-123` |
+| `updated_from` / `updated_to` | Transfers whose `updated_at` falls in this window of whole UTC days, both included. `updated_from` must be within the last 31 days and is required when you send `updated_to`. | `YYYY-MM-DD` | `2026-12-01` |
 
 <Info>
   `value_type` and `transfer_type` use canonical identifiers listed on the [Value types](/coverage/value-types) and [Transfer types](/coverage/transfer-types) coverage pages.
 </Info>
 
 If no transfers match, the API returns `200` with an empty `transfers` array.
+
+Brale applies fiat `transfer_type` values and `value_type=USD` after paging, so a page can hold fewer than `page[size]` transfers. Keep following `pagination.next` until it is absent. See [List transfers](/api-reference/brale/list-transfers#filtering-by-fiat-transfer-type).
+
+#### Filtering by `updated_from` and `updated_to`
+
+`updated_at` is the latest change to any part of the transfer: its on-chain transactions, its bank payment, or the refund of that payment. Use `updated_from` and `updated_to` to find transfers that changed after they completed, such as ACH returns. A transfer is returned only for the day of its latest change. Changes to `payment_details` do not move `updated_at`. Invalid values return `400`. See [List transfers](/api-reference/brale/list-transfers#filtering-by-updated_from-and-updated_to) for the error types.
+
+```bash
+curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?value_type=USD&updated_from=2026-12-01&updated_to=2026-12-07" \
+  -H "Authorization: Bearer ${AUTH_TOKEN}"
+```
 
 #### Filtering by `transaction_id`
 
@@ -686,10 +698,10 @@ curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?automation_id=2MhCC
 
 ### Example: FedNow deposits for an automation
 
-The `transfer_type` filter accepts blockchain values only, not fiat rails such as `fednow_credit`. List the Automation's Transfers, then keep those where `source.transfer_type` is `fednow_credit`.
+Combine `automation_id` with `transfer_type=fednow_credit`. Pages can be short, so keep following `pagination.next`.
 
 ```bash
-curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?automation_id=35kVg1llbsOBYvx9XKr9eOtsD9z" \
+curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?automation_id=35kVg1llbsOBYvx9XKr9eOtsD9z&transfer_type=fednow_credit" \
   -H "Authorization: Bearer ${AUTH_TOKEN}"
 ```
 
@@ -751,7 +763,7 @@ curl "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?page[size]=50&page[
 
 ### Transfer Flow
 
-A successful transfer progresses from `pending` → `processing` → `complete`. Transfers include an `updated_at` field denoting the last time the status updated.
+A successful transfer progresses from `pending` → `processing` → `complete`. Transfers include an `updated_at` field denoting the latest change to any part of the transfer: its on-chain transactions, its bank payment, or the refund of that payment.
 
 Outbound domestic wires can be returned by the receiving bank. When Brale recognizes the return, it updates the original transfer to `failed`:
 
