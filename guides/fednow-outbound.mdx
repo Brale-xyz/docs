@@ -186,7 +186,7 @@ Track the Transfer until it reaches `complete`, `canceled`, or `failed`:
 
 - Subscribe to `transfer.*` webhooks. `transfer.completed` means the Transfer reached `complete`. See [Webhook events](/webhooks/webhook-events).
 - Or poll `GET /accounts/{account_id}/transfers/36JqTB7hN3pQe5ZuWv0XkLr2sGc` with exponential backoff.
-- To list payouts to a recipient, call `GET /accounts/{account_id}/transfers?address_id=<recipient_bank_address_id>` and check `destination.transfer_type`. The `transfer_type` query parameter filters by blockchain only and does not accept `fednow_credit`.
+- To list FedNow payouts to a recipient, call `GET /accounts/{account_id}/transfers?address_id=<recipient_bank_address_id>&transfer_type=fednow_credit`. Pages can hold fewer than `page[size]` Transfers, so keep following `pagination.next` until it is absent.
 
 Webhook deliveries are at-least-once and unordered. Deduplicate on the envelope `id`, and retrieve the Transfer when you need its current state.
 

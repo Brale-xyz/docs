@@ -25,7 +25,7 @@ FedNow uses different identifiers depending on context. Use the value that match
 | Bank Address capability | `transfer_types`, `additional_transfer_types` | `fednow_credit` |
 | Automation configuration | `source.value_type` | `USD`. Do not set a deposit rail. |
 | Testnet deposit simulator input | `transfer_type` on the simulate request | `fednow` |
-| Finding FedNow Transfers in a list | `source.transfer_type` or `destination.transfer_type` on each returned Transfer | `fednow_credit`. The `transfer_type` query parameter filters by blockchain only. |
+| Finding FedNow Transfers in a list | `transfer_type` query parameter on the list transfers endpoint | `fednow_credit` |
 
 ## Guides
 

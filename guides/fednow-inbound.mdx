@@ -124,11 +124,11 @@ Deliveries are at-least-once and can arrive in any order. Deduplicate on the env
 
 ### Find the Transfer
 
-Payment IDs and Transfer IDs are different. To find the Transfer for a deposit, list Transfers for the Automation, then keep the ones where `source.transfer_type` is `fednow_credit`. The `transfer_type` query parameter filters by blockchain only, so do not pass `fednow_credit` to it.
+Payment IDs and Transfer IDs are different. To find the Transfer for a deposit, list Transfers for the Automation with `transfer_type=fednow_credit`. Brale applies this filter after paging, so a page can hold fewer than `page[size]` Transfers. Keep following `pagination.next` until it is absent.
 
 ```bash
 curl --request GET \
-  --url "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?automation_id=35kVg1llbsOBYvx9XKr9eOtsD9z" \
+  --url "https://api.brale.xyz/accounts/${ACCOUNT_ID}/transfers?automation_id=35kVg1llbsOBYvx9XKr9eOtsD9z&transfer_type=fednow_credit" \
   --header "Authorization: Bearer ${AUTH_TOKEN}"
 ```
 
