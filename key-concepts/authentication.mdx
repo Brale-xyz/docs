@@ -23,7 +23,7 @@ Each permission you enable on an application grants one or more OAuth scopes. Ev
 | `financial-institutions:write` | `POST /accounts/{account_id}/addresses/offchain` (bank only), `PATCH /accounts/{account_id}/addresses/offchain/{address_id}`, `POST /accounts/{account_id}/plaid/*`, legacy `POST /accounts/{account_id}/financial-institutions/external`, `/register-account`, and `/plaid/link_token` |
 | `transfers:read` | `GET /accounts/{account_id}/transfers`, `GET /accounts/{account_id}/transfers/{transfer_id}` |
 | `transfers:write` | `POST /accounts/{account_id}/transfers` |
-| `automations:read` | `GET /accounts/{account_id}/automations`, `GET /accounts/{account_id}/automations/{automation_id}`, `GET /accounts/{account_id}/wire-instructions` |
+| `automations:read` | `GET /accounts/{account_id}/automations`, `GET /accounts/{account_id}/automations/{automation_id}` |
 | `automations:write` | `POST /accounts/{account_id}/automations`, `PATCH /accounts/{account_id}/automations/{automation_id}`, `PATCH /accounts/{account_id}/automations/{automation_id}/destination` |
 | `webhooks:read` | `GET /accounts/{account_id}/webhooks`, `GET /accounts/{account_id}/webhooks/{subscription_id}`, `GET /accounts/{account_id}/webhooks/event_types`, `GET /accounts/{account_id}/webhooks/deliveries` |
 | `webhooks:write` | `POST /accounts/{account_id}/webhooks`, `PATCH` and `DELETE /accounts/{account_id}/webhooks/subscriptions/{subscription_id}` |

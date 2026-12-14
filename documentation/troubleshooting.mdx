@@ -21,7 +21,9 @@ Use this checklist when integrating and operating at volume.
 ## Idempotency
 
 - Required on POST create endpoints (e.g., transfers). Missing key → 400.
-- Never reuse an Idempotency-Key with a different payload or URI (422).
+- Never reuse an Idempotency-Key with a different payload or URI. Brale returns `422` with `type: "idempotency_key_mismatch"`. To retry the same operation, send the same body to the same URI.
+- If a request with the same Idempotency-Key is still being processed, Brale returns `409` with `type: "idempotency_request_in_progress"`. Retry later with the same key and body.
+- Both errors include the standard `type`, `status`, `code`, `detail`, and `values` fields. They also keep the legacy `errors`, `meta`, and `links` keys, which are deprecated. Read `type` instead of `errors[0]`.
 - Do not send Idempotency-Key on GETs.
 - Best practice: generate one UUID per logical action and persist it so retries reuse the same key.
 

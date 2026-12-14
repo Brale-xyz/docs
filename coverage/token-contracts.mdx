@@ -1,0 +1,386 @@
+---
+title: "Token Contracts"
+description: "Contract and asset identifiers for Brale-issued stablecoins on each supported chain."
+keywords:
+  - "contract address"
+  - "token address"
+  - "mint address"
+  - "asset id"
+  - "stablecoin contracts"
+---
+
+Onchain identifiers for Brale-issued stablecoins, keyed by [`value_type`](/coverage/value-types) and [`transfer_type`](/coverage/transfer-types). Brale issues each stablecoin natively on every chain listed. It does not use wrapped or bridged versions.
+
+<Warning>
+  Only trust contract addresses published on docs.brale.xyz. Brale never sends contract addresses by DM or email. Verify any address against this page before you send funds.
+</Warning>
+
+## Identifier formats
+
+| transfer_type | Identifier format |
+| --- | --- |
+| `arbitrum`, `arc`, `avalanche`, `base`, `celo`, `classic`, `ethereum`, `monad`, `optimism`, `polygon`, `pulsechain`, `radius`, `robinhood`, `tempo`, `worldchain` | ERC-20 contract address (`0x…`) |
+| `starknet` | Contract address (`0x…`) |
+| `aptos` | Asset address (`0x…`) |
+| `solana` | SPL token mint address |
+| `tron` | TRC-20 contract address (`T…`) |
+| `stellar` | Asset code and issuer account (`CODE-ISSUER`) |
+| `xrp_ledger` | Currency code and issuer (`CODE.issuer`) |
+| `hedera` | Token ID (`0.0.x`) |
+| `algorand` | Asset ID (ASA) |
+| `kusama` | Asset ID |
+| `cardano` | Policy ID and asset name (`policyId.assetNameHex`) |
+| `chia` | CAT asset ID |
+| `canton` | Token ID |
+| `spark` | Token identifier (`btkn…`) |
+| `tx`, `verona` | Denom |
+
+## Contracts by token
+
+### Stablecoin (`SBC`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `algorand` | `3396725536` | — |
+| `aptos` | `0xba87fcf485aa6549e4967b7665a5b9124ac4023b02816f07e7ce6b5ed846eb74` | — |
+| `arbitrum` | `0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798` | [View](https://arbiscan.io/token/0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798) |
+| `arc` | `0xfc5121b35df8b4c1fb4ae81f643b178b22f1a4dc` | — |
+| `avalanche` | `0xf9FB20B8E097904f0aB7d12e9DbeE88f2dcd0F16` | [View](https://snowtrace.io/token/0xf9FB20B8E097904f0aB7d12e9DbeE88f2dcd0F16) |
+| `base` | `0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798` | [View](https://basescan.org/token/0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798) |
+| `canton` | `f29bdd7a-1469-498a-ba2a-796bf5387b31` | — |
+| `cardano` | `e102a5c79164c057b24b5172eb909bdbdee6023f84d339024c7c5b1f.0014df10534243` | — |
+| `celo` | `0xDE093684c796204224BC081f937aa059D903c52a` | [View](https://celoscan.io/token/0xDE093684c796204224BC081f937aa059D903c52a) |
+| `chia` | `775466dca7998fb47ba26b85c08063523f28a5a6631710a7a06f76a1c088885c` | — |
+| `classic` | `0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798` | — |
+| `ethereum` | `0xf9FB20B8E097904f0aB7d12e9DbeE88f2dcd0F16` | [View](https://etherscan.io/token/0xf9FB20B8E097904f0aB7d12e9DbeE88f2dcd0F16) |
+| `hedera` | `0.0.7273724` | — |
+| `kusama` | `50000007` | — |
+| `monad` | `0xcab3f6cd6a2786cc8b2018224f48437a27506e35` | — |
+| `optimism` | `0xf9FB20B8E097904f0aB7d12e9DbeE88f2dcd0F16` | [View](https://optimistic.etherscan.io/token/0xf9FB20B8E097904f0aB7d12e9DbeE88f2dcd0F16) |
+| `polygon` | `0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798` | [View](https://polygonscan.com/token/0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798) |
+| `pulsechain` | `0x139e9c51e37fbdfd1e61100fbf843bd3f7274f3e` | — |
+| `radius` | `0x33ad9e4bd16b69b5bfded37d8b5d9ff9aba014fb` | — |
+| `robinhood` | `0x139e9c51e37fbdfd1e61100fbf843bd3f7274f3e` | — |
+| `solana` | `DBAzBUXaLj1qANCseUPZz4sp9F8d2sc78C4vKjhbTGMA` | [View](https://solscan.io/token/DBAzBUXaLj1qANCseUPZz4sp9F8d2sc78C4vKjhbTGMA) |
+| `spark` | `btkn1pm0z2k420r6c8cw7d69tfgywe2ch8jtukwvf33ts92pc9ngk45ssmu7nnk` | — |
+| `starknet` | `0x01a1bb8223881162b1688b75936cb08608f2d856cf1a40db02f389f8c6874f38` | — |
+| `stellar` | `SBC-GCQCNWT22JDLENQAVIE6DRJGHWAQ6EX2H5ABGPV55EJUPPZM5UA7KHZR` | — |
+| `tempo` | `0x20C000000000000000000000Ae247A1130450f09` | — |
+| `tron` | `TTtio3akxYxbeZvagGk1zPUyDPQeA5Lkv4` | — |
+| `tx` | `usbc-core1rfxrg75fzuq5hgnnymjgsxj70d9w9cs8xuza7x` | — |
+| `verona` | `factory/xion17grq736740r70awldugfs3mls3stu9haewctv2/sbc` | — |
+| `worldchain` | `0x139e9c51e37fbdfd1e61100fbf843bd3f7274f3e` | — |
+| `xrp_ledger` | `SBC.rHtJEVsiCqpMjYmoJZd176RBnQJNtCEj3Y` | — |
+
+### Coinflow USD (`cfUSD`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `base` | `0x131409B31bF446737dD04353D43DACada544b6fA` | [View](https://basescan.org/token/0x131409B31bF446737dD04353D43DACada544b6fA) |
+| `polygon` | `0x6C68dA07f1C806e4Fce2880FFc14cD765e4cc5bb` | [View](https://polygonscan.com/token/0x6C68dA07f1C806e4Fce2880FFc14cD765e4cc5bb) |
+| `solana` | `9Qh5igeYVb9ZC6s6BfNaffycTiNTqv9KhL432LdqyT4Y` | [View](https://solscan.io/token/9Qh5igeYVb9ZC6s6BfNaffycTiNTqv9KhL432LdqyT4Y) |
+
+### USD Bank (`USDB`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `base` | `0x5dbE3ff971090450DBE4eAC90B1e5580206522f5` | [View](https://basescan.org/token/0x5dbE3ff971090450DBE4eAC90B1e5580206522f5) |
+| `solana` | `2sdAq3FkA45DaezxauEDWrmUiJ12YLQbMfQ9YCDSmbjt` | [View](https://solscan.io/token/2sdAq3FkA45DaezxauEDWrmUiJ12YLQbMfQ9YCDSmbjt) |
+| `spark` | `btkn1xgrvjwey5ngcagvap2dzzvsy4uk8ua9x69k82dwvt5e7ef9drm9qztux87` | — |
+
+### Glo Dollar (`USDGLO`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `arbitrum` | `0x4f604735c1cf31399c6e711d5962b2b3e0225ad3` | [View](https://arbiscan.io/token/0x4f604735c1cf31399c6e711d5962b2b3e0225ad3) |
+| `base` | `0x4f604735c1cf31399c6e711d5962b2b3e0225ad3` | [View](https://basescan.org/token/0x4f604735c1cf31399c6e711d5962b2b3e0225ad3) |
+| `celo` | `0x4F604735c1cF31399C6E711D5962b2B3E0225AD3` | [View](https://celoscan.io/token/0x4F604735c1cF31399C6E711D5962b2B3E0225AD3) |
+| `ethereum` | `0x4f604735c1cf31399c6e711d5962b2b3e0225ad3` | [View](https://etherscan.io/token/0x4f604735c1cf31399c6e711d5962b2b3e0225ad3) |
+| `optimism` | `0x4f604735c1cf31399c6e711d5962b2b3e0225ad3` | [View](https://optimistic.etherscan.io/token/0x4f604735c1cf31399c6e711d5962b2b3e0225ad3) |
+| `polygon` | `0x4f604735c1cf31399c6e711d5962b2b3e0225ad3` | [View](https://polygonscan.com/token/0x4f604735c1cf31399c6e711d5962b2b3e0225ad3) |
+| `stellar` | `USDGLO-GBBS25EGYQPGEZCGCFBKG4OAGFXU6DSOQBGTHELLJT3HZXZJ34HWS6XV` | — |
+
+### Rain USD (`rUSD`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `arbitrum` | `0x7Ce3C393b07d5766c8dA751F794391B5bE55d1D1` | [View](https://arbiscan.io/token/0x7Ce3C393b07d5766c8dA751F794391B5bE55d1D1) |
+| `avalanche` | `0x63ee4b77d3912DC7bCe711c3BE7bF12D532F1853` | [View](https://snowtrace.io/token/0x63ee4b77d3912DC7bCe711c3BE7bF12D532F1853) |
+| `base` | `0xd899C2254C1F4B11FfF038571D6cb02aB8860eC8` | [View](https://basescan.org/token/0xd899C2254C1F4B11FfF038571D6cb02aB8860eC8) |
+| `celo` | `0x131409B31bF446737dD04353D43DACada544b6fA` | [View](https://celoscan.io/token/0x131409B31bF446737dD04353D43DACada544b6fA) |
+| `ethereum` | `0x2C39fe491e01Cfaf2b083446d79d38AFe6b68138` | [View](https://etherscan.io/token/0x2C39fe491e01Cfaf2b083446d79d38AFe6b68138) |
+| `optimism` | `0x34Fa1aED9f275451747f3e9B5377608cCF96A458` | [View](https://optimistic.etherscan.io/token/0x34Fa1aED9f275451747f3e9B5377608cCF96A458) |
+| `polygon` | `0x949E7b96C3946A0A035d33094FcB58418d50c505` | [View](https://polygonscan.com/token/0x949E7b96C3946A0A035d33094FcB58418d50c505) |
+| `solana` | `HM3oGRuZ5voRRLqk4Hi7Fn1FfD1pUzVZQU16Fy3iQCLJ` | [View](https://solscan.io/token/HM3oGRuZ5voRRLqk4Hi7Fn1FfD1pUzVZQU16Fy3iQCLJ) |
+
+### Wala USD (`USDW`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `base` | `0xfF982a94Ddca99D461D2edFD5b8BDB3609EFA88A` | [View](https://basescan.org/token/0xfF982a94Ddca99D461D2edFD5b8BDB3609EFA88A) |
+| `ethereum` | `0x56EFABB1FbA628cdF073061AbC2430A433B2E5ad` | [View](https://etherscan.io/token/0x56EFABB1FbA628cdF073061AbC2430A433B2E5ad) |
+| `polygon` | `0x56EFABB1FbA628cdF073061AbC2430A433B2E5ad` | [View](https://polygonscan.com/token/0x56EFABB1FbA628cdF073061AbC2430A433B2E5ad) |
+| `solana` | `GAUo9reocEaWhA8euRHBDmnzJdnS6mGVh5GvoEe1kLvS` | [View](https://solscan.io/token/GAUo9reocEaWhA8euRHBDmnzJdnS6mGVh5GvoEe1kLvS) |
+| `tron` | `TXayLnLN3UvhDkynPEKRQZm8PWJJ4UMmm7` | — |
+
+### Decent Dollar (`dUSD`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `kusama` | `50000002` | — |
+
+### Main USD (`USDM`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `ethereum` | `0xb07847a00A1Cf7d0866A08178139A45dD8280813` | [View](https://etherscan.io/token/0xb07847a00A1Cf7d0866A08178139A45dD8280813) |
+| `polygon` | `0x86CC1214E5E41E96e91D4d8944e99f218f300299` | [View](https://polygonscan.com/token/0x86CC1214E5E41E96e91D4d8944e99f218f300299) |
+| `solana` | `9xq5tNGRr44Q9KxVryuis3CTy5DjbvmtqhUMvFZVaNba` | [View](https://solscan.io/token/9xq5tNGRr44Q9KxVryuis3CTy5DjbvmtqhUMvFZVaNba) |
+
+### Bankroll Cash (`BCASH`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `solana` | `4FVaHEubcqws8hKwJSiW8f8CmKGUyMsBxTKUytcGdRvd` | [View](https://solscan.io/token/4FVaHEubcqws8hKwJSiW8f8CmKGUyMsBxTKUytcGdRvd) |
+
+### Universal Stable Currency (`USC`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `classic` | `0xDE093684c796204224BC081f937aa059D903c52a` | — |
+| `polygon` | `0x131409B31bF446737dD04353D43DACada544b6fA` | [View](https://polygonscan.com/token/0x131409B31bF446737dD04353D43DACada544b6fA) |
+
+### CUSD Legacy (`CUSD Legacy`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `base` | `0xA4A4fCb23ffcd964346D2e4eCDf5A8c15C69B219` | [View](https://basescan.org/token/0xA4A4fCb23ffcd964346D2e4eCDf5A8c15C69B219) |
+| `canton` | `481871d4-ca56-42a8-b2d3-4b7d28742946` | — |
+| `ethereum` | `0xA4A4fCb23ffcd964346D2e4eCDf5A8c15C69B219` | [View](https://etherscan.io/token/0xA4A4fCb23ffcd964346D2e4eCDf5A8c15C69B219) |
+
+### NitinX USD (`NXDL`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `chia` | `2d962800af4964b48a347a7de6ca964917114e61585860941839681f1462f13e` | — |
+
+### Purple USD (`pUSD`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `avalanche` | `0x131409B31bF446737dD04353D43DACada544b6fA` | [View](https://snowtrace.io/token/0x131409B31bF446737dD04353D43DACada544b6fA) |
+| `base` | `0xcab3f6cd6a2786cc8b2018224f48437a27506e35` | [View](https://basescan.org/token/0xcab3f6cd6a2786cc8b2018224f48437a27506e35) |
+| `celo` | `0x6268212c72916ec0AA8F63E6d7Bd8B034532e3a9` | [View](https://celoscan.io/token/0x6268212c72916ec0AA8F63E6d7Bd8B034532e3a9) |
+| `polygon` | `0x23b12F2d770DbfC21EAE860b62185Fb92E314455` | [View](https://polygonscan.com/token/0x23b12F2d770DbfC21EAE860b62185Fb92E314455) |
+| `solana` | `9AzfWuzC7heGa3vtdHCYMcbpRzRR3a5XgpjvJWR3ofKC` | [View](https://solscan.io/token/9AzfWuzC7heGa3vtdHCYMcbpRzRR3a5XgpjvJWR3ofKC) |
+| `tron` | `TB7xqZSv2ZQBpWptGEGPE6Z5ZzsNA5X9mZ` | — |
+
+### Real MXN (`MXNe`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `base` | `0x269caE7Dc59803e5C596c95756faEeBb6030E0aF` | [View](https://basescan.org/token/0x269caE7Dc59803e5C596c95756faEeBb6030E0aF) |
+| `celo` | `0x5dbE3ff971090450DBE4eAC90B1e5580206522f5` | [View](https://celoscan.io/token/0x5dbE3ff971090450DBE4eAC90B1e5580206522f5) |
+| `polygon` | `0x615c2F42919c7fED56a44a5C62D5Ef73f748fd0F` | [View](https://polygonscan.com/token/0x615c2F42919c7fED56a44a5C62D5Ef73f748fd0F) |
+| `solana` | `6zYgzrT7X2wi9a9NeMtUvUWLLmf2a8vBsbYkocYdB9wa` | [View](https://solscan.io/token/6zYgzrT7X2wi9a9NeMtUvUWLLmf2a8vBsbYkocYdB9wa) |
+| `stellar` | `MXNe-GCQCNWT22JDLENQAVIE6DRJGHWAQ6EX2H5ABGPV55EJUPPZM5UA7KHZR` | — |
+
+### DollarCoin (`USDR`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `arbitrum` | `0xdEEBcaA4aA6b5B81f3066a92D21C978F753A564C` | [View](https://arbiscan.io/token/0xdEEBcaA4aA6b5B81f3066a92D21C978F753A564C) |
+| `base` | `0x3B5F2810fB2168FfA9C73160F97BF9f2461fFa5c` | [View](https://basescan.org/token/0x3B5F2810fB2168FfA9C73160F97BF9f2461fFa5c) |
+| `ethereum` | `0x9623DfB044D5612Ce0c0F1606973CCAEFd03CD05` | [View](https://etherscan.io/token/0x9623DfB044D5612Ce0c0F1606973CCAEFd03CD05) |
+| `monad` | `0x21d75641535f835738e19fe5387a28151bed01d5` | — |
+| `polygon` | `0x3B5F2810fB2168FfA9C73160F97BF9f2461fFa5c` | [View](https://polygonscan.com/token/0x3B5F2810fB2168FfA9C73160F97BF9f2461fFa5c) |
+| `robinhood` | `0xcab3f6cd6a2786cc8b2018224f48437a27506e35` | — |
+| `solana` | `8q6WW22cuTTXUTFzxPtZzc6vKxYz9Dv81KttmzVit7VE` | [View](https://solscan.io/token/8q6WW22cuTTXUTFzxPtZzc6vKxYz9Dv81KttmzVit7VE) |
+
+### USD Merchant Coin (`USDMC`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `solana` | `AqCvVJx5uHTiyn96N3CW5t6c95HFVxGkRGLYT3X3UXMw` | [View](https://solscan.io/token/AqCvVJx5uHTiyn96N3CW5t6c95HFVxGkRGLYT3X3UXMw) |
+
+### USTX (`USTX`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `tx` | `uustx-core1rfxrg75fzuq5hgnnymjgsxj70d9w9cs8xuza7x` | — |
+
+### Payna Stablecoin (`PaynaUSD`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `base` | `0x86CC1214E5E41E96e91D4d8944e99f218f300299` | [View](https://basescan.org/token/0x86CC1214E5E41E96e91D4d8944e99f218f300299) |
+
+### CreateX (`CreateX`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `solana` | `BV8cKPRTdQJ8mBv4icGE5ThdcfgDxjJHBcQyR1Tx1EGF` | [View](https://solscan.io/token/BV8cKPRTdQJ8mBv4icGE5ThdcfgDxjJHBcQyR1Tx1EGF) |
+
+### Bancoli USD (`USDi`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `base` | `0x648C292f0eA8ed76d645625a797b92BCa957e400` | [View](https://basescan.org/token/0x648C292f0eA8ed76d645625a797b92BCa957e400) |
+| `polygon` | `0x31Bc2bAa782e5180e9EfA32261D2Bb33Ce8918Bc` | [View](https://polygonscan.com/token/0x31Bc2bAa782e5180e9EfA32261D2Bb33Ce8918Bc) |
+
+### ANDX USD (`USDA1`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `base` | `0x4EcCc5C66F3d582E3b851e282000d4Faf2df295c` | [View](https://basescan.org/token/0x4EcCc5C66F3d582E3b851e282000d4Faf2df295c) |
+| `solana` | `6PvZ7FShNSrSiZ1byAjgB1zG1d8KLe7EZRUn4uwdiVgJ` | [View](https://solscan.io/token/6PvZ7FShNSrSiZ1byAjgB1zG1d8KLe7EZRUn4uwdiVgJ) |
+
+### litUSD (`litUSD`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `ethereum` | `0x3B5F2810fB2168FfA9C73160F97BF9f2461fFa5c` | [View](https://etherscan.io/token/0x3B5F2810fB2168FfA9C73160F97BF9f2461fFa5c) |
+
+### XDUS (`XDUS`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `arbitrum` | `0x131409B31bF446737dD04353D43DACada544b6fA` | [View](https://arbiscan.io/token/0x131409B31bF446737dD04353D43DACada544b6fA) |
+| `avalanche` | `0xCCFcfDE94888380d7413e3e144D0f453f98cC6D5` | [View](https://snowtrace.io/token/0xCCFcfDE94888380d7413e3e144D0f453f98cC6D5) |
+| `base` | `0x293d36b129F1E6538A036318499d83BD06eB17E9` | [View](https://basescan.org/token/0x293d36b129F1E6538A036318499d83BD06eB17E9) |
+| `canton` | `fe580e74-ddcc-4add-ac0c-9e8655189cd4` | — |
+| `celo` | `0xeAA244FB99ab019aeAFaa13EA6F63464907bd921` | [View](https://celoscan.io/token/0xeAA244FB99ab019aeAFaa13EA6F63464907bd921) |
+| `classic` | `0x08C5c61e1D259663D11E1442C094D7016D5F3458` | — |
+| `ethereum` | `0xa8719F9F4c23266a214112AAf4902c1000c02E7c` | [View](https://etherscan.io/token/0xa8719F9F4c23266a214112AAf4902c1000c02E7c) |
+| `hedera` | `0.0.9478140` | — |
+| `optimism` | `0xd899C2254C1F4B11FfF038571D6cb02aB8860eC8` | [View](https://optimistic.etherscan.io/token/0xd899C2254C1F4B11FfF038571D6cb02aB8860eC8) |
+| `polygon` | `0xa8719F9F4c23266a214112AAf4902c1000c02E7c` | [View](https://polygonscan.com/token/0xa8719F9F4c23266a214112AAf4902c1000c02E7c) |
+| `solana` | `6bHA3Y33276bduoMNc96kPwRd24DfPh9d3KjxhurUja8` | [View](https://solscan.io/token/6bHA3Y33276bduoMNc96kPwRd24DfPh9d3KjxhurUja8) |
+| `spark` | `btkn1uyhlps5zyp0e2kkmtu9myf68uh75n204qj234m6h08dq207tr9ds0udynx` | — |
+| `stellar` | `XDUS-GCQCNWT22JDLENQAVIE6DRJGHWAQ6EX2H5ABGPV55EJUPPZM5UA7KHZR` | — |
+| `xrp_ledger` | `XDUS.rHtJEVsiCqpMjYmoJZd176RBnQJNtCEj3Y` | — |
+
+### FairFigure Coin (`FAIR`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `avalanche` | `0xC005a992E5c47bB6D1A086F6f5ec7Cba27DD0d4F` | [View](https://snowtrace.io/token/0xC005a992E5c47bB6D1A086F6f5ec7Cba27DD0d4F) |
+| `base` | `0xF463c2B5ec3c3B410EeC1Ae9F8865a7Cf3d1f553` | [View](https://basescan.org/token/0xF463c2B5ec3c3B410EeC1Ae9F8865a7Cf3d1f553) |
+| `polygon` | `0xbFf711ecb663985Bb4c7e3892fa771c550Cde7d4` | [View](https://polygonscan.com/token/0xbFf711ecb663985Bb4c7e3892fa771c550Cde7d4) |
+| `solana` | `8oyk8SMBUf96JkmfKstFjqcaLp67iPSMgXw3JJ8LMRDv` | [View](https://solscan.io/token/8oyk8SMBUf96JkmfKstFjqcaLp67iPSMgXw3JJ8LMRDv) |
+| `stellar` | `FAIR-GCQCNWT22JDLENQAVIE6DRJGHWAQ6EX2H5ABGPV55EJUPPZM5UA7KHZR` | — |
+
+### SAGEUSD (`SAGEUSD`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `ethereum` | `0x131409B31bF446737dD04353D43DACada544b6fA` | [View](https://etherscan.io/token/0x131409B31bF446737dD04353D43DACada544b6fA) |
+| `solana` | `F6MuggYmpdijnFxKihr3RQuDUp3FZgHBxqfFiiWNnUvR` | [View](https://solscan.io/token/F6MuggYmpdijnFxKihr3RQuDUp3FZgHBxqfFiiWNnUvR) |
+
+### Rolla USD (`ROLLAUSD`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `solana` | `4555LezNsd1htHzChSdGaApCkMJPJWdHDVKG4eyeGpaz` | [View](https://solscan.io/token/4555LezNsd1htHzChSdGaApCkMJPJWdHDVKG4eyeGpaz) |
+| `tron` | `TVgrwzHjwAd6wh998X2N2A1YDcXvjuzSRJ` | — |
+
+### Day Zero Dollar (`DZUSD`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `base` | `0xcc18b41a0f63C67F17F23388c848aeC67b583422` | [View](https://basescan.org/token/0xcc18b41a0f63C67F17F23388c848aeC67b583422) |
+| `canton` | `f8a13481-8123-4d37-92f9-8a528ca97293` | — |
+| `solana` | `GjzwgGxhxa6VVVR8iFQ3QnzH89SNXxHgfY1xhCiSv5a8` | [View](https://solscan.io/token/GjzwgGxhxa6VVVR8iFQ3QnzH89SNXxHgfY1xhCiSv5a8) |
+| `spark` | `btkn17c6ce676e86jtmyuzcksem0hghwwse0dqmerl02fz45xnv0uuw3svw0zge` | — |
+
+### Perena USD+ (`USD+`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `solana` | `7MCXdudmztA6VwqsaWsNxFn8f7dVPxZorAHYbwwT2oTb` | [View](https://solscan.io/token/7MCXdudmztA6VwqsaWsNxFn8f7dVPxZorAHYbwwT2oTb) |
+
+### Keychain (`KEY`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `solana` | `BLXJEcQjFPxSDCsLfaWQXb7N51cDjmPCyGHUKWDYSwxR` | [View](https://solscan.io/token/BLXJEcQjFPxSDCsLfaWQXb7N51cDjmPCyGHUKWDYSwxR) |
+
+### SPUDUSD (`SPUDUSD`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `ethereum` | `0xbFf711ecb663985Bb4c7e3892fa771c550Cde7d4` | [View](https://etherscan.io/token/0xbFf711ecb663985Bb4c7e3892fa771c550Cde7d4) |
+| `solana` | `8aekkKrXshAVdd4PuJ1ZFJMvEXHgKRAukAfkPHkuWwHH` | [View](https://solscan.io/token/8aekkKrXshAVdd4PuJ1ZFJMvEXHgKRAukAfkPHkuWwHH) |
+
+### SHILOH FINANCE (`SHI`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `avalanche` | `0x615c2F42919c7fED56a44a5C62D5Ef73f748fd0F` | [View](https://snowtrace.io/token/0x615c2F42919c7fED56a44a5C62D5Ef73f748fd0F) |
+
+### Gaming XP USD (`xpUSD`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `arbitrum` | `0x949E7b96C3946A0A035d33094FcB58418d50c505` | [View](https://arbiscan.io/token/0x949E7b96C3946A0A035d33094FcB58418d50c505) |
+| `avalanche` | `0xcc18b41a0f63C67F17F23388c848aeC67b583422` | [View](https://snowtrace.io/token/0xcc18b41a0f63C67F17F23388c848aeC67b583422) |
+| `ethereum` | `0x31Bc2bAa782e5180e9EfA32261D2Bb33Ce8918Bc` | [View](https://etherscan.io/token/0x31Bc2bAa782e5180e9EfA32261D2Bb33Ce8918Bc) |
+
+### RealTime USD (`RTUSD`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `base` | `0x420213d24409d079d50aa9a778d0db4b4408ca9c` | [View](https://basescan.org/token/0x420213d24409d079d50aa9a778d0db4b4408ca9c) |
+
+### CUSD (`CUSD`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `canton` | `aaa8dbca-9fc5-4152-ba03-42e9692ac8d9` | — |
+
+### Canton Stable Coin (`CSC`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `canton` | `24f00f1b-ab6c-4860-abd7-a611478f3655` | — |
+
+### Farcaster Dollar Coin (`FCDC`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `base` | `0x08C5c61e1D259663D11E1442C094D7016D5F3458` | [View](https://basescan.org/token/0x08C5c61e1D259663D11E1442C094D7016D5F3458) |
+
+### 4MG Canton Coin (`4MGCC`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `canton` | `5501e508-b58d-4e1f-8d2c-6a561812e1fe` | — |
+
+### CLKK USD (`CLKK`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `ethereum` | `0xfc5121b35df8b4c1fb4ae81f643b178b22f1a4dc` | [View](https://etherscan.io/token/0xfc5121b35df8b4c1fb4ae81f643b178b22f1a4dc) |
+
+### Ramad Pay USD Stablecoin (`Rcash`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `base` | `0x058C2926A064F052A14c1a66B6601853cd4A60E5` | [View](https://basescan.org/token/0x058C2926A064F052A14c1a66B6601853cd4A60E5) |
+
+### Obli USD (`OBUSD`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `ethereum` | `0xe157E631B0dD8321B535383800f7Ab18914cc0b5` | [View](https://etherscan.io/token/0xe157E631B0dD8321B535383800f7Ab18914cc0b5) |
+| `solana` | `HaYAZyqnBrJvVp6kmY1AWai863UWnr9ZdimaY4jP3C7q` | [View](https://solscan.io/token/HaYAZyqnBrJvVp6kmY1AWai863UWnr9ZdimaY4jP3C7q) |
+
+### Rhythmic USD (`USDRHY`)
+
+| transfer_type | Contract / identifier | Explorer |
+| --- | --- | --- |
+| `monad` | `0xe636c0398af55e5c1b70ec542edc5afc20395179` | — |
+
+<Note>
+  Using a chain or token not listed here? Contact [support@brale.xyz](mailto:support@brale.xyz).
+</Note>

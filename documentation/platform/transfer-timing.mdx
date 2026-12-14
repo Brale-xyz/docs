@@ -153,6 +153,16 @@ To keep things simple, we group blockchain end-to-end settlement time via the AP
   As a best practice, begin polling at **25% of the expected settlement time** for your transfer type's speed tier. For example, for a Tier 1 network (~30 seconds), start your first poll at ~7 seconds.
 </Tip>
 
+### Inbound Deposits
+
+The speed tiers above describe transfers that Brale initiates. When an external wallet sends stablecoins (for example, USDC on Solana) to one of your custodial addresses, the deposit arrives once the sending transaction confirms on the network. You can use deposited funds as soon as they arrive at the address.
+
+The transfer record for an inbound deposit is eventually consistent. It can appear in [`GET /accounts/{account_id}/transfers`](/api-reference/brale/list-transfers) after the funds are already available. To confirm a deposit, check the address balance with [`GET /accounts/{account_id}/addresses/{address_id}/balance`](/api-reference/brale/get-address-balance) instead of waiting for the transfer record.
+
+### Network Congestion and Fee Spikes
+
+Network congestion and priority-fee spikes can slow onchain transfers beyond their speed tier. This applies to both inbound deposits and transfers that Brale initiates. During a spike, Brale-initiated transfers can stay in `processing` while Brale retries them automatically. See [Automatic Retries](#automatic-retries). Inbound deposits arrive only after the sender's transaction confirms on the network. If a deposit is delayed during a spike, check the address balance before resubmitting.
+
 ## Transfer Status Lifecycle
 
 Every transfer progresses through a series of statuses. You can check the current status by [polling the transfer endpoint](/api-reference/brale/get-transfer).
