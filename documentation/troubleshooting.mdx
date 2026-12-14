@@ -146,6 +146,13 @@ Use this checklist when integrating and operating at volume.
 - A US territory is a US jurisdiction, not a separate country: send `country: "US"` with the territory in `address.state` (`PR`, `GU`, `AS`, `VI`, `MP`).
 - Fix: send a valid US state or territory in `address.state`. For a non-US individual, `address.state` is optional and free-form.
 
+## Stopping a transfer you already created
+
+- The API does not support canceling, editing, or recalling a transfer.
+- Contact [support@brale.xyz](mailto:support@brale.xyz) immediately with the transfer `id`, the account ID, and the reason, such as a duplicate, wrong amount, wrong recipient, or suspected fraud.
+- Brale can cancel a transfer only before it is submitted to the payment rail. After a wire or ACH payout is sent, a recall is a request to the receiving bank and is not guaranteed.
+- See [Canceling or recalling a transfer](/key-concepts/transfers#canceling-or-recalling-a-transfer).
+
 ## Platform status
 
 Brale publishes real-time updates on incidents and scheduled maintenance at [status.brale.xyz](https://status.brale.xyz). Status is reported per transfer type and chain, for example Wire, ACH, Solana, and EVM, so you can see whether an issue affects your integration.
