@@ -182,6 +182,10 @@ FedNow legs use `transfer_type: "fednow_credit"`. Wire-only fields such as `paym
 
 For an inbound FedNow deposit example, see [Receive FedNow deposits](/guides/fednow-inbound#find-the-transfer).
 
+## `payment_id`
+
+The fiat leg of a transfer includes `payment_id`, the ID of the linked payment. It matches `data.id` of the [`payment.completed`](/webhooks/webhook-events#paymentcompleted) webhook. Fiat-funded mints return `source.payment_id`. Payouts return `destination.payment_id`. It is `null` when the fiat leg has no payment yet. After an RTP payout falls back to ACH, it is the ID of the replacement payment. See [`payment_id`](/key-concepts/transfers#payment_id).
+
 ## `transaction_id`
 
 The `transaction_id` field appears on the `source` and `destination` objects in the response. It contains the on-chain transaction hash or off-chain payment reference once the leg has been submitted to the network.

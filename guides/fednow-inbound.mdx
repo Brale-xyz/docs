@@ -115,7 +115,7 @@ Brale creates the Transfer automatically. Track it with webhooks, polling, or bo
 
 | Event | What it tells you |
 | --- | --- |
-| `payment.completed` | Brale received the fiat payment. `data.id` is a payment ID, not a Transfer ID. This does not confirm the mint. |
+| `payment.completed` | Brale received the fiat payment. `data.id` is a payment ID, not a Transfer ID. `data.transfer_id` is the ID of the Transfer the payment funds. This does not confirm the mint. |
 | `transfer.created` | Brale created the Transfer. `data.id` is the Transfer ID. |
 | `transfer.completed` | The Transfer reached `complete`. The stablecoins were minted to the destination. |
 | `transfer.failed` / `transfer.canceled` | The Transfer did not complete. Inspect `failure` when present. |
@@ -124,7 +124,9 @@ Deliveries are at-least-once and can arrive in any order. Deduplicate on the env
 
 ### Find the Transfer
 
-Payment IDs and Transfer IDs are different. To find the Transfer for a deposit, list Transfers for the Automation, then keep the ones where `source.transfer_type` is `fednow_credit`. The `transfer_type` query parameter filters by blockchain only, so do not pass `fednow_credit` to it.
+Payment IDs and Transfer IDs are different. The `payment.completed` event links them: `data.transfer_id` is the Transfer ID, so you can fetch the Transfer with `GET /accounts/{account_id}/transfers/{transfer_id}`. The Transfer's `source.payment_id` matches the event's `data.id`.
+
+To list deposits without a webhook, list Transfers for the Automation, then keep the ones where `source.transfer_type` is `fednow_credit`. The `transfer_type` query parameter filters by blockchain only, so do not pass `fednow_credit` to it.
 
 ```bash
 curl --request GET \
@@ -132,7 +134,7 @@ curl --request GET \
   --header "Authorization: Bearer ${AUTH_TOKEN}"
 ```
 
-Match a `payment.completed` event to a Transfer using the account (`data.account_id`), the amount, and the time received (`source.payment_details.received_at` on the Transfer).
+Match a `payment.completed` event to a Transfer by comparing the event's `data.id` with `source.payment_id` on each Transfer.
 
 ```json Response (inbound FedNow Transfer)
 {
@@ -145,6 +147,7 @@ Match a `payment.completed` event to a Transfer using the account (`data.account
       "source": {
         "value_type": "USD",
         "transfer_type": "fednow_credit",
+        "payment_id": "36KY8ISwYDFHL3tVTNYTHPzpppp",
         "payment_details": {
           "received_at": "2026-10-15T16:02:11.514000Z",
           "uetr": "8a562c67-ca16-48ba-b074-65581be6f001"
