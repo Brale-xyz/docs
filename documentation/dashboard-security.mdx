@@ -1,0 +1,57 @@
+---
+title: "Dashboard security"
+description: "Sign in to the Brale Dashboard with a passkey or hardware security key, require re-authentication for transactions, and replace a security key."
+---
+
+The [Brale Dashboard](https://app.brale.xyz) supports passkey sign-in, including hardware security keys such as YubiKeys. You can also require users to re-authenticate with their passkey before each transaction.
+
+<Note>
+  These settings apply to the Dashboard only. API requests authenticate with API credentials. See [Authentication](/key-concepts/authentication).
+</Note>
+
+## Sign in with a passkey
+
+You register a passkey when you create your Dashboard user.
+
+1. Open the sign-up page from the Dashboard, or click the organization invite link in your email.
+2. Enter your first name, last name, and email.
+3. Click **Continue with Passkey**.
+4. Follow your browser's prompt to create a passkey. To use a hardware security key such as a YubiKey, choose the security key option and insert or tap your key when prompted.
+
+After setup, you sign in to the Dashboard with the passkey or security key you registered.
+
+## Require re-authentication for transactions
+
+You can require users to confirm each transaction with their passkey.
+
+1. In the Dashboard, go to **Settings**.
+2. Open the **Security** section.
+3. Turn on re-authentication for transactions.
+
+When this setting is on, the Dashboard prompts for the user's passkey or security key before it submits a transaction.
+
+Re-authentication currently covers transactions only. It does not apply to:
+
+- Adding or changing destination addresses
+- Adding or changing bank accounts
+- Changing users or permissions
+- Creating or deleting API keys
+
+## Add or replace a security key
+
+Contact [support@brale.xyz](mailto:support@brale.xyz) if you:
+
+- Are an existing user without a passkey
+- Got a new security key
+- Lost the security key registered to your user
+
+After Brale resets your passkey:
+
+1. Open the Dashboard sign-up page.
+2. Enter your first name, last name, and the email for your existing user.
+3. Click **Continue with Passkey** and register your new passkey or security key.
+4. Verify your email when prompted. You only need to do this once.
+
+<Tip>
+  If your browser asks you to use a different passkey, reply to your support request so the Brale team can help you finish the reset.
+</Tip>
