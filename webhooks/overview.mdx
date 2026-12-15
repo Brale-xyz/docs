@@ -162,7 +162,7 @@ Your webhook endpoint must:
 - Read the raw request body before parsing JSON
 - Verify the `x-request-signature-sha-256` header
 - Return a `2xx` response quickly
-- Deduplicate events by event `id` and/or `idempotency-key`
+- Deduplicate events on the event `id` and `type` together (see the [event envelope](/webhooks/webhook-events#event-envelope))
 
 ## Local development
 
