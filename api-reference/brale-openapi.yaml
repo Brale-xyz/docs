@@ -1530,7 +1530,6 @@ components:
         - address
         - phone_number
         - email
-        - website
         - business_controller
         - tos_attestation
       properties:
@@ -1607,6 +1606,8 @@ components:
           $ref: '#/components/schemas/EndUserTosAttestation'
         website:
           type: string
+          nullable: true
+          description: Optional. Omit it or send null for a business with no website.
           example: https://example.com
         name:
           type: string

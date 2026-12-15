@@ -13,6 +13,10 @@ description: "The latest updates and improvements to the Brale platform."
   `transfer_type` on the list endpoint now accepts `ach`, `ach_credit`, `ach_debit`, `same_day_ach_credit`, `wire`, and `fednow_credit`. `value_type=USD` matches transfers with a fiat side. Brale applies these filters after paging, so a page can hold fewer than `page[size]` transfers. Keep following `pagination.next` until it is absent. See [List transfers](/api-reference/brale/list-transfers#filtering-by-fiat-transfer-type).
 
   The `transfer_type` filter on `GET /accounts/{account_id}/addresses` now matches fiat transfer types on an address in either role, source or destination. See [Fetch all addresses](/api-reference/brale/list-addresses).
+
+  ## Optional website on business accounts
+
+  `website` is now optional when you create a business account with `POST /accounts`. Omit the field or send `"website": null` for a business with no website. Previously, sending `null` returned `400`. See [Accounts](/key-concepts/accounts).
 </Update>
 
 <Update label="2026-12-07" description="Week of December 7" tags={["New", "Update"]}>
