@@ -24,6 +24,12 @@ Idempotency-Key: 123e4567-e89b-12d3-a456-426614174000
 
 If the header is missing on a POST request, Brale returns `400 Bad Request`.
 
+## How long Brale keeps a key
+
+Brale keeps an `Idempotency-Key` for 24 hours. After 24 hours, Brale marks the key as expired.
+
+Retries within the 24-hour window return the original response. Once a key expires, Brale no longer matches retries against the original request, so a retry with that key is not protected from creating a duplicate operation. If more than 24 hours have passed since the original request, check whether the operation already happened before you retry. For transfers, use [List Transfers](/api-reference/brale/list-transfers) or [Get Transfer](/api-reference/brale/get-transfer).
+
 ## Example
 
 ```shell
@@ -100,4 +106,5 @@ For [Simulate an Automation deposit](/api-reference/brale/simulate-automation-de
 
 - Generate a UUID per logical action. Store it with your job record so retries use the same value.
 - Do not share keys across different endpoints. Keep one key scoped to one operation.
+- Complete retries within 24 hours of the original request. After the key expires, confirm the original operation's status before you retry.
 - On `insufficient_balance`, do not generate a new key — store the original key and reuse it after the account is funded.

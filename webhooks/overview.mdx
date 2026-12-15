@@ -164,6 +164,16 @@ Your webhook endpoint must:
 - Return a `2xx` response quickly
 - Deduplicate events by event `id` and/or `idempotency-key`
 
+## Allowlist Brale webhook IP addresses
+
+If your firewall only accepts inbound traffic from known sources, you can allowlist the IP addresses Brale sends webhooks from. Brale uses a separate set of outbound IP addresses for the development (sandbox) environment and the production environment.
+
+Brale does not publish these addresses in the docs. To get the current list for each environment, contact [support@brale.xyz](mailto:support@brale.xyz).
+
+<Warning>
+  Brale's outbound IP addresses can change. Have a process to update your allowlist when Brale notifies you of a change. IP allowlisting is an additional layer of protection. It does not replace TLS or [signature verification](/webhooks/signatures), so keep verifying the `x-request-signature-sha-256` header on every request.
+</Warning>
+
 ## Local development
 
 For local development, expose your local server with a tool like ngrok or Cloudflare Tunnel.
