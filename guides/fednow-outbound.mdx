@@ -220,7 +220,7 @@ The address error mentions chains, but the cause is `rtp_credit` in `transfer_ty
 3. **Plaid-linked recipients.** Have the user complete Plaid Link again. Then call `POST /accounts/{account_id}/plaid/register-account` with `fednow_credit` in `transfer_types`, for example `["ach_credit", "fednow_credit"]`. See [Register via Plaid](/api-reference/brale/register-financial-institution-account-via-plaid-and-return-address-id). The `PATCH` path above applies to Direct bank entry addresses.
 4. **Confirm each recipient.** [Retrieve the address](#step-3-confirm-the-recipient-supports-fednow) and check that `transfer_types` includes `fednow_credit`. If registration returns `422 fednow_routing_number_not_supported`, the recipient's bank does not participate in FedNow. Pay that recipient with `same_day_ach_credit` or `wire` instead.
 5. **Update payout requests.** Set `destination.transfer_type` to `fednow_credit` instead of `rtp_credit` on `POST /accounts/{account_id}/transfers`.
-6. **Check payout amounts.** FedNow payouts are limited to $10,000 per transaction. Route larger payouts over `wire`, or over ACH up to the ACH limit. See [Transfer limits](/key-concepts/transfers#transfer-limits).
+6. **Check payout amounts.** FedNow payouts are limited to $10,000 per transaction. Route larger payouts over `wire` or ACH. See [Transfer limits](/key-concepts/transfers#transfer-limits).
 7. **Resubmit rejected payouts.** A Transfer that failed with `400 invalid_transfer_type` was not created. After you update the request, send it with a new `Idempotency-Key`.
 
 ## Errors and retries
