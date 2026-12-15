@@ -9,6 +9,10 @@ This document is a guide to help your team evaluate and implement the ach_debit 
 
 When making `POST` requests Brale requires an Idempotency-Key header to be included and used on retries. Read more about [idempotency keys in Brale](/key-concepts/idempotency#what-is-an-idempotency-key). Using ach-debits requires your business to be fully onboarded, and branded ach_debits are a premium feature.
 
+<Note>
+  You can also set up `ach_debit` in the Brale dashboard by linking a bank account through Plaid. This guide covers the API flow. Branded `ach_debit` transfers are API-only.
+</Note>
+
 - **Testnet Environment**
   - If users want to first test the below endpoints on testnet, they will need to create API credentials that are scoped to testnet - please follow the below link for more information:
     - [Environments walkthrough](/overview/sandbox-and-testnet)

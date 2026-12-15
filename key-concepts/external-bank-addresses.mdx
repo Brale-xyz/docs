@@ -23,6 +23,13 @@ When you create an external bank address, the path you choose determines which `
   flow. You cannot enable `ach_debit` via Direct bank entry.
 </Warning>
 
+<Note>
+  You can set up `ach_debit` in the Brale dashboard or through the API. In both
+  cases, you link the bank account through Plaid. The API steps are in the
+  [ach_debit to end user wallet guide](/guides/ach-on-ramp). FedNow and branded
+  transfers are API-only and aren't available in the dashboard.
+</Note>
+
 <Warning>
   **Wire** is only available through the **Direct bank entry** flow. You cannot
   enable `wire` via the Plaid-linked bank account flow.
