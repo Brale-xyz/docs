@@ -202,8 +202,14 @@ When you retrieve the transfer, the response may include a `destination.payment_
 ```
 
 <Note>
-  `destination.payment_details` is response-only and is not accepted in create requests. The IMAD is assigned by the sending bank and may not be available immediately after the transfer is created — the field may be absent until Brale has the underlying bank metadata, at which point it appears on the transfer. Do not confuse this with `destination.wire_memo`, which remains a request field for outbound wires. See [Transfers — `destination.payment_details`](/key-concepts/transfers#destinationpayment_details) for the full field reference. To receive the IMAD without polling, subscribe to [`transfer.payment_details_updated`](/webhooks/webhook-events#transferpayment_details_updated).
+  `destination.payment_details` is response-only and is not accepted in create requests. The IMAD is assigned by the sending bank and may not be available immediately after the transfer is created. The field is absent until Brale has the underlying bank metadata. It typically appears about 24 hours (roughly one business day) after the wire is sent. The OMAD can arrive later than the IMAD. Do not confuse this with `destination.wire_memo`, which remains a request field for outbound wires. See [Transfers — `destination.payment_details`](/key-concepts/transfers#destinationpayment_details) for the full field reference. To receive the IMAD without polling, subscribe to [`transfer.payment_details_updated`](/webhooks/webhook-events#transferpayment_details_updated).
 </Note>
+
+#### If the IMAD or OMAD is missing
+
+1. Wait about one business day after the wire is sent. Brale sends `transfer.payment_details_updated` when the IMAD arrives, and again if the OMAD arrives later.
+2. Retrieve the transfer and check `destination.payment_details.imad`.
+3. If the reference is still missing after one business day, contact [support@brale.xyz](mailto:support@brale.xyz) with the transfer ID.
 
 ### Returned outbound wires
 

@@ -234,7 +234,7 @@ How to handle it:
 
 Emitted when the bank reference for an outbound wire or ACH payout becomes available. Use the reference to trace the payout with your bank.
 
-The IMAD, OMAD, and trace number often arrive after the payout completes, so [`transfer.completed`](#transfer-completed) does not carry them. This event delivers them without polling [Get a transfer](/api-reference/brale/get-transfer).
+The IMAD, OMAD, and trace number often arrive after the payout completes. A wire IMAD typically arrives about 24 hours (roughly one business day) after the wire is sent, and the OMAD can arrive later. Because of this delay, [`transfer.completed`](#transfer-completed) does not carry them. This event delivers them without polling [Get a transfer](/api-reference/brale/get-transfer).
 
 | Payout rail | When Brale sends the event |
 | --- | --- |

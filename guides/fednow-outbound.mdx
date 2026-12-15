@@ -190,7 +190,7 @@ Track the Transfer until it reaches `complete`, `canceled`, or `failed`:
 
 Webhook deliveries are at-least-once and unordered. Deduplicate on the envelope `id`, and retrieve the Transfer when you need its current state.
 
-Once the payout posts, `GET` the Transfer and read `destination.payment_details.uetr`. The UETR (Unique End-to-End Transaction Reference) is the reference you and the recipient's bank use to trace the FedNow payment. It traces the payment and does not confirm settlement. `transfer.*` webhook payloads do not include `uetr`. `destination.payment_details.sent_at` records when the payout was sent.
+Once the payout posts, `GET` the Transfer and read `destination.payment_details.uetr`. The UETR (Unique End-to-End Transaction Reference) is the reference you and the recipient's bank use to trace the FedNow payment. It traces the payment and does not confirm settlement. `transfer.*` webhook payloads do not include `uetr`. `destination.payment_details.sent_at` records when the payout was sent. FedNow payouts that posted before Brale added `uetr` return `uetr: null`. To get the UETR for one of those payouts, contact [support@brale.xyz](mailto:support@brale.xyz) with the transfer ID.
 
 ### Handle a pending payout safely
 
