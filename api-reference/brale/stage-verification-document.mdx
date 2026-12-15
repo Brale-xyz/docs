@@ -16,10 +16,12 @@ Uploads a verification document file and returns a `doc_submission_id`. Staged s
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `file` | file | Yes | Document file. Accepted formats: PDF, PNG, JPG, JPEG. Maximum size: 25 MB. |
+| `file` | file | Yes | Document file. Accepted formats: PDF, PNG, JPG, JPEG. Maximum size: 25 MB. For a two-sided identity document, send the front here. |
+| `file_back` | file | Conditional | Back of a two-sided identity document. Required when `identity_document_type` is `DRIVER_LICENSE`, `NATIONAL_ID`, `ID_CARD`, `VOTER_ID_CARD`, or `RESIDENT_CARD`. Accepted but not required for other identity document types. Not accepted for business documents. |
 | `document_kind` | string | Yes | Document type code. See supported values below. Display names (for example, `IRS SS-4 / 147-C EIN letter`) are also accepted. |
 | `person_label` | string | Conditional | Required for individual documents (`government_photo_id`). Must match a person on the account when linking — use `available_person_labels` from [List Verification Documents](/api-reference/brale/list-verification-documents) or the `person_label` in an `account.verification.documents_required` webhook. |
 | `identity_document_country` | string | No | Country that issued the identity document, as an ISO 3166-1 alpha-2 code (for example, `GB`). Brale normalizes the value to uppercase. Brale verifies the document against this country. If you omit it, Brale verifies the document against the person's address country. Send it whenever the ID was issued by a different country than the person's address country, such as a UK passport held by someone living in Indonesia. Accepted only with `government_photo_id`. |
+| `identity_document_type` | string | No | Type of the identity document in the image. Accepted only with `government_photo_id`. See supported values below. Must match the physical document. For example, send `ID_CARD` for a US state ID card, not `DRIVER_LICENSE`. |
 
 ### Supported `document_kind` values
 
@@ -33,6 +35,22 @@ Uploads a verification document file and returns a `doc_submission_id`. Staged s
 | `aml_program` | `business_document` | AML Assessment or Program. Optional: never a required document, and a business can link it at any time. |
 | `government_photo_id` | `individual_document` | Government-issued photo ID (requires `person_label`) |
 | `other` | `misc_document` | Other supporting documents |
+
+### Supported `identity_document_type` values
+
+| `identity_document_type` | Back image (`file_back`) |
+| --- | --- |
+| `PASSPORT` | Optional |
+| `DRIVER_LICENSE` | Required |
+| `NATIONAL_ID` | Required |
+| `ID_CARD` | Required |
+| `VOTER_ID_CARD` | Required |
+| `RESIDENT_CARD` | Required |
+| `PAN_CARD` | Optional |
+| `GHANA_CARD` | Optional |
+| `GHANA_SSNIT_CARD` | Optional |
+| `KENYA_ALIEN_CARD` | Optional |
+| `COLOMBIA_PPT` | Optional |
 
 `regulatory_license`, `entity_registration`, and `aml_program` apply to regulated businesses outside the US under standard verification. See [Required documents for a regulated non-US business](/key-concepts/accounts#required-documents-for-a-regulated-non-us-business).
 
@@ -69,6 +87,30 @@ curl -X POST https://api.brale.xyz/documents \
   -F "identity_document_country=GB"
 ```
 
+For a two-sided ID, such as a US state ID card, send the front in `file` and the back in `file_back`:
+
+```bash
+curl -X POST https://api.brale.xyz/documents \
+  -H "Authorization: Bearer {access_token}" \
+  -H "Idempotency-Key: {uuid}" \
+  -F "file=@id-front.jpg" \
+  -F "file_back=@id-back.jpg" \
+  -F "document_kind=government_photo_id" \
+  -F "person_label=Jane Doe" \
+  -F "identity_document_type=ID_CARD" \
+  -F "identity_document_country=US"
+```
+
+## Photo ID image quality
+
+Brale runs automated image-quality checks on every `government_photo_id` upload. An image that fails these checks can cause identity verification to fail for that person. The account then moves to `rejected`, and Brale sends `account.verification.rejected` with a general identity verification reason. A rejection is terminal, so check image quality before you upload. To give the ID the best chance of passing:
+
+- Photograph the physical document. Don't upload a photo of a screen, monitor, or mobile device, or a screenshot.
+- Fill most of the frame with the ID, with all four edges visible.
+- Use a sharp, well-lit image without glare covering the photo or text.
+- Upload the back of two-sided IDs in `file_back`.
+- Set `identity_document_type` to the type of the physical document.
+
 ## Example response (201)
 
 ```json
@@ -89,6 +131,12 @@ Pass the returned `doc_submission_id` to `PATCH /accounts/{account_id}` or inclu
 | `422` | `person_label` is required for individual documents, file type is unsupported, or file exceeds the size limit. |
 | `422` | `invalid_identity_document_country`: `identity_document_country` is not a recognized ISO 3166-1 alpha-2 country code. |
 | `422` | `unexpected_identity_document_country`: `identity_document_country` was sent with a `document_kind` other than `government_photo_id`. |
+
+## Troubleshooting
+
+### Photo ID stays in `pending_upload` after linking
+
+If [List Verification Documents](/api-reference/brale/list-verification-documents) still shows the `government_photo_id` requirement as `pending_upload` after you link the upload, Brale didn't accept the document for that requirement. A common cause is an `identity_document_type` that doesn't match the physical document, such as a state ID card sent as `DRIVER_LICENSE`. Stage the images again with the correct `identity_document_type`, the issuing `identity_document_country`, and both `file` and `file_back`. Then link the new `doc_submission_id` to the account.
 
 ## Required scope
 
