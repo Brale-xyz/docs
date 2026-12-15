@@ -63,7 +63,7 @@ Use `updated_from` and `updated_to` to pick up transfers that changed in a windo
 - Results stay ordered by `created_at`, newest first.
 - `updated_from` must be within the last 31 days.
 - `updated_to` requires `updated_from`.
-- Changes to `payment_details` (IMAD, OMAD, trace number) do not move `updated_at`. Subscribe to [`transfer.payment_details_updated`](/webhooks/webhook-events#transferpayment_details_updated) for those.
+- Changes to `payment_details` (IMAD, OMAD, trace number) do not move `updated_at`. Subscribe to [`transfer.payment_details_updated`](/webhooks/webhook-events#transfer-payment_details_updated) for those.
 
 An invalid window returns `400` with `code: "ValidationError"` and the offending parameter names in `values`:
 
@@ -276,7 +276,7 @@ Wire transfers typically include the full set of fields. ACH transfers may inclu
 | `trace_number` | string \| null | ACH trace identifier for the underlying payment, when available. Primarily relevant for inbound ACH-funded transfers. |
 | `uetr` | string \| null | FedNow Unique End-to-End Transaction Reference (UETR) for inbound FedNow deposits, when available. Use it to trace the payment with your bank. |
 
-See [Transfers — `source.payment_details`](/key-concepts/transfers#sourcepayment_details) for full details.
+See [Transfers — `source.payment_details`](/key-concepts/transfers#source-payment_details) for full details.
 
 ### `destination.payment_details`
 
@@ -289,4 +289,4 @@ See [Transfers — `source.payment_details`](/key-concepts/transfers#sourcepayme
 | `uetr` | string \| null | FedNow Unique End-to-End Transaction Reference (UETR) for the outbound FedNow payout (`fednow_credit`), when available |
 | `sent_at` | string (date-time) \| null | When the outbound wire, ACH, or FedNow payout was sent, when available |
 
-See [Transfers — `destination.payment_details`](/key-concepts/transfers#destinationpayment_details) for full details.
+See [Transfers — `destination.payment_details`](/key-concepts/transfers#destination-payment_details) for full details.

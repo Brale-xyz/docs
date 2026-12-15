@@ -284,7 +284,7 @@ Notes:
 
 - The event `id` is the transfer ID with a `:payment_details` suffix. When the payload includes the wire OMAD, the suffix is `:payment_details:omad`. The two events for one wire have different `id` values, so deduplicating on `id` keeps both.
 - `data.id` is the transfer ID without a suffix. It matches the `data.id` on the other `transfer.*` events for the same transfer.
-- `data.destination.payment_details` has the same fields and values as `destination.payment_details` from [Get a transfer](/api-reference/brale/get-transfer). See [`destination.payment_details`](/key-concepts/transfers#destinationpayment_details).
+- `data.destination.payment_details` has the same fields and values as `destination.payment_details` from [Get a transfer](/api-reference/brale/get-transfer). See [`destination.payment_details`](/key-concepts/transfers#destination-payment_details).
 - `data.status` is the transfer's current status when Brale builds the event.
 - `created` is the time the payment details were last updated.
 - Delivery order is not guaranteed. When the reference is available as the payout completes, you can receive this event before `transfer.completed`.
