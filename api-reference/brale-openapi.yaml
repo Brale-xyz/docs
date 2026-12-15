@@ -2119,16 +2119,22 @@ components:
       properties:
         legal_name:
           type: string
-          description: User's legal name
+          description: User's legal name. Used for the ownership check, which
+            compares it with the account holder name from the user's bank. For
+            a business account, send the business's legal name as the bank has it.
           example: John Doe
         email_address:
           type: string
-          description: User's email address
+          description: User's email address. Used for the ownership check. A link
+            passes when the name matches and either the email or the phone number
+            also matches.
           example: user@example.com
         phone_number:
           type: string
-          description: User's phone number
-          example: '+1234567890'
+          description: User's phone number in E.164 format. Used for the ownership
+            check. A link passes when the name matches and either the email or
+            the phone number also matches.
+          example: '+15035550123'
         date_of_birth:
           type: string
           description: User's date of birth
