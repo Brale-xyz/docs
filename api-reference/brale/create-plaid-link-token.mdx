@@ -8,6 +8,16 @@ This endpoint is **step 1** of the **Plaid-linked bank account** flow for creati
 
 The Plaid-linked path supports `ach_debit`, `ach_credit`, and `rtp_credit` (no longer available). This is the **only** path that enables `ach_debit`.
 
+<Note>
+**Ownership check:** Send `legal_name`, `email_address`, and `phone_number` for every user. When the user links a bank, Brale checks these fields against the account holder details from the user's bank. A link passes only when the name closely matches and either the email or the phone number also matches. See [Plaid Link says "Unable to verify account"](/key-concepts/external-bank-addresses#plaid-link-says-unable-to-verify-account).
+</Note>
+
+**Identity fields:** Brale uses these request body fields for the ownership check. A field you don't send can't match.
+
+- `legal_name`: The user's legal name. For a business account, send the business's legal name as the bank has it.
+- `email_address`: The user's email address.
+- `phone_number`: The user's phone number in E.164 format, for example `+15035550123`.
+
 **Native mobile apps:** If you are integrating Plaid Link in a native iOS or Android app, you must submit your iOS redirect URI or Android package name to Brale for whitelisting before mobile Plaid OAuth will work. See the [ACH on-ramp guide](/guides/ach-on-ramp#create-plaid-link-token) for platform-specific setup details.
 
 **Application name:** Use the optional `client_name` field (maximum 30 characters) to set the application name displayed in Plaid Link. It defaults to `Brale` and does not change logos, colors, or ACH bank statement descriptors. Brale saves the provided name on the account, and update link tokens reuse it when users relink. See [Customize the application name](/guides/ach-on-ramp#customize-the-application-name).

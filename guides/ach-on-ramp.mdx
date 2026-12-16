@@ -55,6 +55,21 @@ When making `POST` requests Brale requires an Idempotency-Key header to be inclu
   - **Android package name mismatch** — ensure the `android_package_name` submitted to Brale matches your app's `applicationId`.
   - **App configuration does not match the submitted value** — double-check that the value registered with Brale exactly matches what your app is using at runtime.
 
+### Send identity fields for the ownership check
+
+When a user links a bank through Plaid, Brale checks that the user owns the account. Brale compares the identity fields you send in the link token request with the account holder details from the user's bank.
+
+- A link passes only when the name closely matches and either the email or the phone number also matches.
+- A field you don't send can't match. Name alone is not enough.
+- Send `legal_name`, `email_address`, and `phone_number` for every user. Where possible, use the details the user's bank has on file.
+- Send `phone_number` in E.164 format, for example `+15035550123`.
+- For a business account, send the business's full legal name as `legal_name`.
+- `date_of_birth` isn't used for this check.
+
+Sign-up emails, such as Apple private relay addresses, usually don't match the email the bank has. Sending the phone number too gives the user a second way to pass.
+
+If the check fails, see [Plaid Link says "Unable to verify account"](/key-concepts/external-bank-addresses#plaid-link-says-unable-to-verify-account).
+
 ```bash
 curl --request POST \
   --url https://api.brale.xyz/accounts/{account_id}/plaid/link_token \
@@ -64,7 +79,7 @@ curl --request POST \
 {
   "legal_name": "John Doe",
   "email_address": "user@example.com",
-  "phone_number": "+1234567890",
+  "phone_number": "+15035550123",
   "date_of_birth": "1990-01-01",
   "client_name": "Rhythmic"
 }
@@ -97,7 +112,7 @@ Pass the optional `client_name` field in the link token request body to set the 
 {
   "legal_name": "John Doe",
   "email_address": "user@example.com",
-  "phone_number": "+1234567890",
+  "phone_number": "+15035550123",
   "date_of_birth": "1990-01-01",
   "client_name": "Rhythmic"
 }
