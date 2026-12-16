@@ -9,7 +9,7 @@ This endpoint is **step 1** of the **Plaid-linked bank account** flow for creati
 The Plaid-linked path supports `ach_debit`, `ach_credit`, and `rtp_credit` (no longer available). This is the **only** path that enables `ach_debit`.
 
 <Note>
-**Ownership check:** Send `legal_name`, `email_address`, and `phone_number` for every user. When the user links a bank, Brale checks these fields against the account holder details from the user's bank. A link passes only when the name matches and either the email or the phone number also matches. See [Plaid Link says "Unable to verify account"](/key-concepts/external-bank-addresses#plaid-link-says-unable-to-verify-account).
+**Ownership check:** Send `legal_name`, `email_address`, and `phone_number` for every user. When the user links a bank, Brale checks these fields against the account holder details from the user's bank. A link passes only when the name closely matches and either the email or the phone number also matches. See [Plaid Link says "Unable to verify account"](/key-concepts/external-bank-addresses#plaid-link-says-unable-to-verify-account).
 </Note>
 
 **Identity fields:** Brale uses these request body fields for the ownership check. A field you don't send can't match.

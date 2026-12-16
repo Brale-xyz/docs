@@ -78,7 +78,7 @@ After registration, you can check the linked account's USD balance with `GET /ac
 
 ### Plaid Link says "Unable to verify account"
 
-When a user links a bank through Plaid, Brale checks that the user owns the account. Brale compares the `legal_name`, `email_address`, and `phone_number` you send to [Create a Plaid link token](/api-reference/brale/create-plaid-link-token) with the account holder details from the user's bank. A link passes only when the name matches and either the email or the phone number also matches. A field you don't send can't match.
+When a user links a bank through Plaid, Brale checks that the user owns the account. Brale compares the `legal_name`, `email_address`, and `phone_number` you send to [Create a Plaid link token](/api-reference/brale/create-plaid-link-token) with the account holder details from the user's bank. A link passes only when the name closely matches and either the email or the phone number also matches. A field you don't send can't match.
 
 **What the user sees:** Plaid Link shows "Unable to verify account: your [bank] contact information may be out of date."
 
@@ -92,7 +92,7 @@ When a user links a bank through Plaid, Brale checks that the user owns the acco
 | Cause | Fix |
 | ----- | --- |
 | Only `email_address` sent, no name | Send `legal_name`. |
-| Name matches, but no email or phone sent | Send both `email_address` and `phone_number`. |
+| Name closely matches, but no email or phone sent | Send both `email_address` and `phone_number`. |
 | Email or phone differs from the bank's | Use the contact details the user has at that bank. |
 | The selected account belongs to someone else, such as a family member | The user must link an account in their own name. The check fails by design. |
 | Business name sent in a short or trade-name form | Send the business's full legal name. |

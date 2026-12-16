@@ -2126,13 +2126,13 @@ components:
         email_address:
           type: string
           description: User's email address. Used for the ownership check. A link
-            passes when the name matches and either the email or the phone number
+            passes when the name closely matches and either the email or the phone number
             also matches.
           example: user@example.com
         phone_number:
           type: string
           description: User's phone number in E.164 format. Used for the ownership
-            check. A link passes when the name matches and either the email or
+            check. A link passes when the name closely matches and either the email or
             the phone number also matches.
           example: '+15035550123'
         date_of_birth:

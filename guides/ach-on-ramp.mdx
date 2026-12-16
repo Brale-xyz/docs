@@ -59,11 +59,12 @@ When making `POST` requests Brale requires an Idempotency-Key header to be inclu
 
 When a user links a bank through Plaid, Brale checks that the user owns the account. Brale compares the identity fields you send in the link token request with the account holder details from the user's bank.
 
-- A link passes only when the name matches and either the email or the phone number also matches.
+- A link passes only when the name closely matches and either the email or the phone number also matches.
 - A field you don't send can't match. Name alone is not enough.
 - Send `legal_name`, `email_address`, and `phone_number` for every user. Where possible, use the details the user's bank has on file.
 - Send `phone_number` in E.164 format, for example `+15035550123`.
 - For a business account, send the business's full legal name as `legal_name`.
+- `date_of_birth` isn't used for this check.
 
 Sign-up emails, such as Apple private relay addresses, usually don't match the email the bank has. Sending the phone number too gives the user a second way to pass.
 
