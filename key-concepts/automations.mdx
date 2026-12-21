@@ -17,7 +17,7 @@ An Automation is a virtual account: a dedicated bank account number that receive
 </Tip>
 
 <Note>
-  A USD Automation mints a Brale-issued stablecoin, such as `SBC`, to its destination. Set `destination.value_type` to a Brale-issued stablecoin. USDC is not a supported Automation destination, so a direct USD → USDC Automation is not available. To deliver USDC, see [Onramp to USDC](#onramp-to-usdc).
+  A USD Automation mints a Brale-issued stablecoin, such as `SBC`, to its destination. Set `destination.value_type` to a Brale-issued stablecoin. Stablecoins that Brale does not issue, such as `USDC` and `USDT`, are not supported Automation destinations. A direct USD → USDC or USD → USDT Automation is not available. To deliver one of these tokens, mint a Brale-issued stablecoin with the Automation, then swap it with a Transfer. See [Onramp to USDC](#onramp-to-usdc).
 </Note>
 
 <Warning>

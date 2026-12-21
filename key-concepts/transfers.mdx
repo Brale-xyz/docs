@@ -157,9 +157,13 @@ To find the transfer, filter the list endpoint by the same value. See [Filtering
 | Swap<br/>(Stablecoin ↔ Stablecoin) | USDC / solana  | SBC / solana                        | 1:1 swap from USDC to SBC with no slippage |
 | Onramp to USDC (Automation + swap) | SBC / solana   | USDC / solana (external address)    | Swap SBC minted by a USD Automation to USDC and send it to a recipient wallet. See [Onramp to USDC](/key-concepts/automations#onramp-to-usdc). |
 | On-chain Payout                    | USDC / polygon | USDC / polygon (external address)   | Pay a recipient wallet                     |
-| USDC off-ramp (wire)               | USDC / polygon | USD / wire                          | Offramp USDC to wire                       |
+| USDC off-ramp (swap + wire)        | SBC / polygon  | USD / wire                          | Swap USDC to SBC on an internal address first, then redeem SBC to wire. See [Pay out to a bank from USDC or USDT](/guides/stablecoin-to-fiat-offramp#pay-out-to-a-bank-from-usdc-or-usdt). |
 | SBC branded ACH payout             | SBC / base     | USD / ach_credit + brand            | ACH payout with brand on statement         |
 | SBC branded wire payout            | SBC / base     | USD / wire + brand                  | Wire payout with brand as the sender       |
+
+<Note>
+  Fiat payouts (`USD` destinations) are only available from a Brale-issued stablecoin, such as `SBC`. A Transfer from `USDC` or `USDT` directly to `USD` returns `400 path_not_supported`. Swap to a Brale-issued stablecoin first, then submit the payout.
+</Note>
 
 Every request is scoped to an account, so the path always starts with:
 
