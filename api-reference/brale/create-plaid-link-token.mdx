@@ -12,6 +12,10 @@ The Plaid-linked path supports `ach_debit`, `ach_credit`, and `rtp_credit` (no l
 **Ownership check:** Send `legal_name`, `email_address`, and `phone_number` for every user. When the user links a bank, Brale checks these fields against the account holder details from the user's bank. A link passes only when the name closely matches and either the email or the phone number also matches. See [Plaid Link says "Unable to verify account"](/key-concepts/external-bank-addresses#plaid-link-says-unable-to-verify-account).
 </Note>
 
+<Note>
+**Environment:** This endpoint always returns a production Plaid `link_token`, even with testnet credentials. Plaid Sandbox is not available, so Plaid Sandbox test credentials do not work. See [Plaid bank linking uses production Plaid](/overview/sandbox-and-testnet#plaid-bank-linking-uses-production-plaid).
+</Note>
+
 **Identity fields:** Brale uses these request body fields for the ownership check. A field you don't send can't match.
 
 - `legal_name`: The user's legal name. For a business account, send the business's legal name as the bank has it.

@@ -21,7 +21,7 @@ Brale provides a testnet environment for non-production requests.
 
 Only testnets (Sepolia, Solana Devnet, Base Sepolia, etc.) are supported. Blockchain mainnets (Ethereum, Solana, etc.) are not supported in testnet.
 
-Real fiat movement is not supported in testnet. Brale does not contact a bank or move real funds. You can still test fiat-funded flows: testnet mints and burns skip the fiat leg, and you can [simulate inbound ACH and wire deposits](#4-simulate-a-deposit-into-a-testnet-automation) into testnet Automations. You can also [simulate a returned ACH or wire payout](#5-simulate-a-returned-payout) to test failure and refund webhooks.
+Real fiat movement is not supported in testnet. Brale does not contact a bank or move real funds. You can still test fiat-funded flows: testnet mints and burns skip the fiat leg, and you can [simulate inbound ACH and wire deposits](#4-simulate-a-deposit-into-a-testnet-automation) into testnet Automations. You can also [simulate a returned ACH or wire payout](#5-simulate-a-returned-payout) to test failure and refund webhooks. Plaid bank linking always uses production Plaid. See [Plaid bank linking uses production Plaid](#plaid-bank-linking-uses-production-plaid).
 
 See the full set of [supported blockchain networks](/coverage/transfer-types#onchain).
 
@@ -183,6 +183,24 @@ The cap applies only to testnet. Mainnet limits depend on your plan. See [Transf
 Brale does not add these fields later. They do not appear in [Get a transfer](/api-reference/brale/get-transfer) responses or in webhook events for the simulated Transfer. On mainnet, Brale fills them in from the real bank payment when that data is available.
 
 Treat `payment_details` as optional and possibly null in your integration and reconciliation logic.
+
+### Plaid bank linking uses production Plaid
+
+Brale does not offer a Plaid Sandbox environment. Plaid Sandbox cannot be enabled for an individual account.
+
+- [Create Plaid link token](/api-reference/brale/create-plaid-link-token) always returns a production Plaid `link_token`, even when you call it with testnet credentials.
+- Plaid Sandbox test credentials, such as `user_good` / `pass_good`, do not work in Plaid Link launched with a Brale link token. Users must link a real bank account.
+- Brale does not provide a shared test bank account.
+- A testnet `ach_debit` transfer skips the fiat leg. Brale mints the testnet stablecoin and does not pull funds from the linked bank account.
+- You cannot simulate an ACH debit return. [Simulate a returned payout](#5-simulate-a-returned-payout) works only on ACH and wire payouts. Calling it on an `ach_debit` Transfer returns `422` with `not_a_fiat_payout`.
+
+To test Plaid-based flows:
+
+1. Test your Plaid Link UI in your own Plaid Sandbox account, outside Brale.
+2. To test `ach_credit` payouts and payout returns on testnet, create the bank address with [Direct bank entry](/api-reference/brale/create-address) instead of Plaid.
+3. Run one small live `ach_debit` test on mainnet to confirm the end-to-end flow.
+
+To re-test registration with the same bank account, archive the existing Plaid-linked address with `PATCH /accounts/{account_id}/addresses/{address_id}` and `{ "status": "archived" }`. See [Archive and unarchive](/key-concepts/external-bank-addresses#archive-and-unarchive).
 
 ## Follow the Quick Start Guide
 
