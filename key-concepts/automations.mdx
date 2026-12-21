@@ -360,6 +360,26 @@ Brale returns the complete updated Automation with the new `destination.address_
 
 You can update the destination of a `pending`, `active`, or `disabled` Automation. An archived Automation cannot be updated, and Brale returns `409 Conflict`.
 
+## Inbound limits and reversals
+
+### Limits on Automation deposits
+
+- You cannot set a per-transfer or daily limit on an Automation. An Automation is configured with its destination only.
+- Account-level transfer limits do not apply to deposits pushed into an Automation.
+- ACH credits into an Automation are not subject to the $50,000 ACH per-transaction limit.
+- FedNow deposits are limited to $10,000 per transfer. For larger amounts, send a wire. See [Receive FedNow deposits](/guides/fednow-inbound).
+- Brale does not set a maximum on incoming wires. The sending bank's own limits still apply.
+
+For limits on other transfers, see [Transfer Limits](/key-concepts/transfers#transfer-limits).
+
+### Automation billing period
+
+The Automation fee starts when the Automation becomes `active`, not when you create it. The fee stops when you [archive the Automation](#archive-an-automation).
+
+### Reversing a minted deposit
+
+Once Brale mints stablecoins for a deposit, the deposit cannot be reversed automatically or through a self-serve action. To return the funds, the minted stablecoins must be redeemed to fiat. Contact Brale to coordinate the return.
+
 ## Archive an Automation
 
 Automations can be archived when they are no longer needed. Archiving permanently closes the automation's virtual account — no further deposits will be processed — and removes the Stripe billing seat for the automation.
