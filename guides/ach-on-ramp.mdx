@@ -90,11 +90,15 @@ Response Body Example:
 
 ```json
 {
-  "link_token": "link-sandbox-123456789",
+  "link_token": "link-production-123456789",
   "expiration": "2024-01-01T12:00:00Z",
   "callback_url": "https://customer.com/webhooks/plaid-updates"
 }
 ```
+
+<Note>
+Brale always returns a production Plaid `link_token`, including for testnet credentials. Plaid Sandbox credentials such as `user_good` / `pass_good` do not work. See [Plaid bank linking uses production Plaid](/overview/sandbox-and-testnet#plaid-bank-linking-uses-production-plaid) for how to test this flow.
+</Note>
 
 - Your backend should call the endpoint indicated by `callback_url` (which is the Brale “register account” step) and pass the `public_token` (and your webhook URL, if applicable). This registers the bank account inside Brale and returns an `address_id` for subsequent transfers.
 
