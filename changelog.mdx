@@ -3,6 +3,16 @@ title: "Changelog"
 description: "The latest updates and improvements to the Brale platform."
 ---
 
+<Update label="2026-12-21" description="Week of December 21" tags={["New", "Update"]}>
+  ## Bridged USDC on Tempo
+
+  Brale now supports `USDC.e`, Bridged USDC (Stargate), on the `tempo` transfer type. `USDC.e` is backed 1:1 by Circle USDC. See [Value types](/coverage/value-types) and [Supported `transfer_type` values for USDC.e](/coverage/transfer-types#supported-transfer_type-values-for-usdce).
+
+  ## Updates
+
+  - **Plaid Link ownership check:** When a user links a bank through Plaid, Brale compares the `legal_name`, `email_address`, and `phone_number` from your [link token request](/api-reference/brale/create-plaid-link-token) with the bank's account holder details. A link passes only when the name closely matches and either the email or phone also matches. Send all three fields, with `phone_number` in E.164 format. If the check fails, Plaid Link shows "Unable to verify account". See [Troubleshooting the ownership check](/key-concepts/external-bank-addresses#plaid-link-says-unable-to-verify-account).
+</Update>
+
 <Update label="2026-12-14" description="Week of December 14" tags={["New", "Update"]}>
   ## Filter transfers by update window and fiat type
 
