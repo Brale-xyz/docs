@@ -782,6 +782,38 @@ A `failed` status means the payout failed or was returned. It does not mean a re
 
 On testnet, you can simulate a returned ACH or wire payout, with an optional refund, to test this flow. See [Simulate a transfer return](/api-reference/brale/simulate-transfer-return).
 
+## Canceling or recalling a transfer
+
+You cannot cancel, edit, or recall a transfer through the API. To stop a transfer, contact [support@brale.xyz](mailto:support@brale.xyz) as soon as possible.
+
+Include the following in your request:
+
+- The transfer `id` for each transfer. Send one request that lists every transfer you need stopped.
+- The account ID the transfer was created under.
+- The reason, for example a duplicate payment, the wrong amount, the wrong recipient, the wrong sending entity, or suspected fraud.
+
+### Cancellation
+
+Brale can cancel a transfer only before it is submitted to the payment rail or network. Once the payout is sent, Brale cannot cancel it. A `pending` or `processing` status does not guarantee that cancellation is still possible, so contact support immediately rather than waiting for a status change.
+
+Brale cannot change the fields of a transfer after you create it. For example, if you omitted `brand`, the transfer stays unbranded. If Brale cancels the original transfer in time, create a new transfer with the correct fields and a new `Idempotency-Key`.
+
+When Brale cancels a transfer:
+
+- The transfer moves to `canceled` and Brale emits [`transfer.canceled`](/webhooks/webhook-events#transfer-canceled).
+- For an onramp, Brale does not mint the stablecoins.
+- For a stablecoin-to-fiat payout, Brale refunds the stablecoins burned for the payout. Track the refund with [`transfer.refunding`](/webhooks/webhook-events#transfer-refunding) and [`transfer.refunded`](/webhooks/webhook-events#transfer-refunded).
+
+### Recalls
+
+After a wire or ACH payout is sent, Brale can ask its banking partner to request a recall from the receiving bank. A recall is a request, not a reversal. The receiving bank and the recipient decide whether to return the funds, and recovery is not guaranteed. The sender can also contact the recipient or the recipient's bank directly.
+
+If the receiving bank returns the funds, Brale updates the original transfer to `failed` with a `failure` object. See [Transfer Flow](#transfer-flow) for how returns appear on a transfer.
+
+### Stablecoin transfers
+
+On-chain transfers are final once confirmed on the network. Brale cannot cancel or recall stablecoins after they reach a wallet outside Brale.
+
 ## Transfer Limits
 
 - Standard and Same-Day ACH transfers are generally limited to $50,000 per transaction, including deposits and payouts. This limit does not apply to ACH credits pushed into an [Automation](/key-concepts/automations#inbound-limits-and-reversals).
