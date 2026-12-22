@@ -71,6 +71,11 @@ Use this checklist when integrating and operating at volume.
 - Common cause: `destination.transfer_type` on `POST /accounts/{account_id}/transfers` is `rtp_credit`.
 - Fix: confirm the destination bank Address lists `fednow_credit` in `transfer_types`, then set `destination.transfer_type` to `fednow_credit`. Brale did not create a Transfer for the rejected request. See [Migrate from `rtp_credit` to `fednow_credit`](/guides/fednow-outbound#migrate-from-rtp_credit-to-fednow_credit).
 
+### 400 `path_not_supported` on transfer creation
+
+- Common cause: the Transfer pays out to `USD` (for example over `ach_credit` or `wire`) from a stablecoin that Brale does not issue, such as `USDC` or `USDT`. Brale only pays out to a bank from a Brale-issued stablecoin, such as `SBC`.
+- Fix: submit two Transfers. First swap `USDC` to `SBC` 1:1 on an internal address, then pay out `SBC` to `USD`. See [Pay out to a bank from USDC or USDT](/guides/stablecoin-to-fiat-offramp#pay-out-to-a-bank-from-usdc-or-usdt).
+
 ### 404 `compatible_address_not_found`
 
 - Causes:

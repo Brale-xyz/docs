@@ -91,6 +91,7 @@ Before you start: you need a Brale account ([sign up](https://app.brale.xyz/sign
 - `403 network_not_supported`: Using a testnet client/token on mainnet (or vice versa). Create a client for the target environment.
 - `404 compatible_address_not_found`: Address doesn't support the `transfer_type`, typo in `address_id`, or wrong `account_id` in the path.
 - `400 missing Idempotency-Key`: All POST creates must include `Idempotency-Key`.
+- `400 path_not_supported`: Brale does not support the source and destination combination, such as a `USDC` → `USD` payout. Swap to a Brale-issued stablecoin first. See [Troubleshooting](/documentation/troubleshooting#400-path_not_supported-on-transfer-creation).
 
 ## Next steps
 

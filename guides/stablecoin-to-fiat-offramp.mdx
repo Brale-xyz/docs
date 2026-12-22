@@ -16,6 +16,10 @@ In order to submit a stablecoin-to-fiat transaction, first you need to:
 If stablecoins are currently in an external or self-custody wallet, they must first be transferred to a Brale internal address before you submit the fiat payout request.
 </Warning>
 
+<Warning>
+Fiat payouts are only available from a Brale-issued stablecoin, such as `SBC`. Brale does not pay out `USDC`, `USDT`, or other stablecoins it does not issue directly to a bank. A Transfer with a `USDC` or `USDT` source and a `USD` destination returns `400 path_not_supported`. See [Pay out to a bank from USDC or USDT](#pay-out-to-a-bank-from-usdc-or-usdt).
+</Warning>
+
 ## Link an Address to your customer's Account
 
 Destination bank addresses can be created in two ways:
@@ -224,7 +228,7 @@ If your customer holds stablecoins in a self-custody or external wallet (for exa
 
 ### Step-by-step example
 
-1. Your customer holds USDC in an external wallet.
+1. Your customer holds a Brale-issued stablecoin, such as `YSBC`, in an external wallet. If they hold `USDC` or `USDT`, add a swap step after the deposit. See [Pay out to a bank from USDC or USDT](#pay-out-to-a-bank-from-usdc-or-usdt).
 2. You retrieve or display the appropriate Brale internal deposit address for the supported chain.
 3. Your customer sends the stablecoins from their external wallet to that Brale internal address.
 4. Wait until the on-chain deposit is confirmed and the funds are held in the Brale internal address.
@@ -271,6 +275,56 @@ Once the stablecoins have arrived in the Brale internal address, submit the off-
 <Note>
 Brale cannot redeem directly from an external wallet it does not control. The stablecoins must first be received into a Brale internal address so Brale can complete the redemption and fiat payout flow.
 </Note>
+
+## Pay out to a bank from USDC or USDT
+
+Brale only sends USD to a bank from a Brale-issued stablecoin. To pay out funds held as `USDC` or `USDT`, submit two Transfers:
+
+1. **Swap to a Brale-issued stablecoin.**\
+   Create a [stablecoin-to-stablecoin swap](/guides/stablecoin-to-stablecoin-swap) Transfer from `USDC` to `SBC` on the same chain. Use an internal address as both the source and the destination. Brale swaps 1:1 without slippage.
+
+   ```json title="Request (swap)"
+   {
+     "amount": {
+       "value": "250",
+       "currency": "USD"
+     },
+     "source": {
+       "address_id": "2VcUIonJeVQzFoBuC7LdFT0dRe4",
+       "value_type": "USDC",
+       "transfer_type": "base"
+     },
+     "destination": {
+       "address_id": "2VcUIonJeVQzFoBuC7LdFT0dRe4",
+       "value_type": "SBC",
+       "transfer_type": "base"
+     }
+   }
+   ```
+
+2. **Pay out the Brale-issued stablecoin.**\
+   After the swap Transfer reaches `complete`, create the payout Transfer from `SBC` to `USD`.
+
+   ```json title="Request (payout)"
+   {
+     "amount": {
+       "value": "250",
+       "currency": "USD"
+     },
+     "source": {
+       "address_id": "2VcUIonJeVQzFoBuC7LdFT0dRe4",
+       "value_type": "SBC",
+       "transfer_type": "base"
+     },
+     "destination": {
+       "address_id": "2AbCdEfGHiJkLmN0pQrStUvWxYz",
+       "value_type": "USD",
+       "transfer_type": "ach_credit"
+     }
+   }
+   ```
+
+Use a separate `Idempotency-Key` for each Transfer.
 
 ## Off-ramp for transactional accounts
 

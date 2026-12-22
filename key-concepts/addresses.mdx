@@ -16,6 +16,8 @@ Brale distinguishes between internal and external addresses using the type field
 - `type`: `internal` - An `address_id` associated with wallets managed by Brale on behalf of you or your customers.
 - `type`: `external` - An `address_id` managed outside of Brale's infrastructure (e.g., user-owned wallet or external account).
 
+The `type` field sets custody. The `ownership` field on an address (for example `customer-owned` or `self-owned`) is a label only. It does not change whether Brale custodies the address.
+
 Whether internal or external, all addresses possess:
 
 - `name`: A human readable label
