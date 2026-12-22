@@ -114,7 +114,7 @@ Current supported events:
 | `transfer.completed` | A transfer reaches `complete` status | Replace polling transfer status; update ledgers, balances, and customer-facing status |
 | `transfer.canceled` | A transfer is canceled | Reverse provisional ledger entries and notify customers of cancellations |
 | `transfer.failed` | A transfer reaches `failed` status | React to permanent transfer failures (e.g., ACH returns or returned outbound wires, including wires returned after `complete`); inspect `data.failure` for details |
-| `transfer.payment_details_updated` | A wire IMAD or ACH trace number becomes available for a payout, and again if a wire's OMAD becomes available later | Store the bank reference you need to trace the payout with your bank. See [`transfer.payment_details_updated`](/webhooks/webhook-events#transferpayment_details_updated). |
+| `transfer.payment_details_updated` | A wire IMAD or ACH trace number becomes available for a payout, and again if a wire's OMAD becomes available later | Store the bank reference you need to trace the payout with your bank. See [`transfer.payment_details_updated`](/webhooks/webhook-events#transfer-payment_details_updated). |
 | `transfer.refunding` | A refund process starts | Mark a refund as in progress. This event does not confirm that the refund is complete. |
 | `transfer.refunded` | A refund completes | Mark the refund as complete and update ledgers and customer-facing status |
 | `payment.completed` | A payment reaches `complete` status | React to completed fiat payments, including inbound wire, ACH, and FedNow deposits. Payment IDs are not Transfer IDs, and this event does not confirm the stablecoin mint. |
@@ -122,7 +122,7 @@ Current supported events:
 | `address.ready` | A wallet or bank account reaches `active` status and can be used in transfers | Enable the address as a transfer source or destination |
 | `account.verification.documents_required` | KYB review requires one or more documents | Notify customers to upload documents; see [Stage a Verification Document](/api-reference/brale/stage-verification-document) and [Link Verification Documents](/api-reference/brale/link-verification-documents) |
 | `account.verification.completed` | Account verification passes | Enable downstream flows when account `status` becomes `complete` |
-| `account.verification.rejected` | Account verification is declined | Stop onboarding flows when account `status` becomes `rejected`. This state is terminal, and uploading more documents does not reopen it. See [`account.verification.rejected`](/webhooks/webhook-events#accountverificationrejected) |
+| `account.verification.rejected` | Account verification is declined | Stop onboarding flows when account `status` becomes `rejected`. This state is terminal, and uploading more documents does not reopen it. See [`account.verification.rejected`](/webhooks/webhook-events#account-verification-rejected) |
 
 Use `transfer.completed` when your integration is tracking Brale Transfer objects and wants to know when a transfer has completed. Subscribe to `transfer.failed` as well, or use `transfer.*`. An outbound domestic wire can be returned after `transfer.completed`, and Brale reports the return with [`transfer.failed`](/webhooks/webhook-events#returned-outbound-wires).
 

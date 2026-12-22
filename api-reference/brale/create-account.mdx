@@ -6,7 +6,7 @@ openapi: 'POST /accounts'
 Use the playground below to try this endpoint directly, or review the OpenAPI details in the right panel.
 
 <Note>
-  **Verification documents:** [Stage KYB documents](/api-reference/brale/stage-verification-document) first, then either pass the returned `doc_submission_ids` on this request or [link them afterward](/api-reference/brale/link-verification-documents). If Brale's review later requires more documents, subscribe to `account.verification.documents_required` (see [Webhook Events](/webhooks/webhook-events#accountverificationdocuments_required)) or [poll required documents](/api-reference/brale/list-verification-documents) — stage and link those documents the same way. When verification passes, Brale sends `account.verification.completed` and the account `status` becomes `complete`.
+  **Verification documents:** [Stage KYB documents](/api-reference/brale/stage-verification-document) first, then either pass the returned `doc_submission_ids` on this request or [link them afterward](/api-reference/brale/link-verification-documents). If Brale's review later requires more documents, subscribe to `account.verification.documents_required` (see [Webhook Events](/webhooks/webhook-events#account-verification-documents_required)) or [poll required documents](/api-reference/brale/list-verification-documents) — stage and link those documents the same way. When verification passes, Brale sends `account.verification.completed` and the account `status` becomes `complete`.
 </Note>
 
 ## Linking documents at creation
