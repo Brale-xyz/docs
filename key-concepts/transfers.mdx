@@ -443,6 +443,10 @@ Process stablecoin payouts to one or many external addresses (EOAs).
 }
 ```
 
+<Note>
+  Nx (`nx` and `nx_testnet`) payouts can only go to Brale-custodied wallets on the same Nx network. Other destinations return `422` with `type: "non_custodial_destination"`. See [Nx destination errors](/api-reference/brale/create-transfer#nx-destination-errors).
+</Note>
+
 ## Retrieving a single transfer
 
 **GET** `https://api.brale.xyz/accounts/{account_id}/transfers/{transfer_id}`

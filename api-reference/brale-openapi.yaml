@@ -3026,6 +3026,19 @@ paths:
             with the same `Idempotency-Key` and body. Brale does not store this
             response for the key, so the same request succeeds once support has
             fixed the brand Account.
+
+
+            For an `nx` or `nx_testnet` transfer, Brale also returns
+            `non_custodial_destination` (`ValidationError`, `values:
+            ["destination.address_id"]`) when the destination is not a
+            Brale-custodied wallet on the same Nx network. The destination must
+            be one of your Account's Brale-custodied wallets, or an external
+            Address you registered whose address is an active Brale-custodied
+            wallet on the same Nx network. That wallet can belong to any
+            Account. Brale rejects unknown Addresses, external wallets, wallets
+            on the other Nx network, and wallets that are not yet active. Brale
+            does not store this response for the `Idempotency-Key`, so the same
+            request can succeed once the destination wallet becomes active.
           content:
             application/json:
               schema:
@@ -3033,6 +3046,15 @@ paths:
                   - $ref: '#/components/schemas/ApiErrorV2'
                   - $ref: '#/components/schemas/IdempotencyErrorTransition'
               examples:
+                non_custodial_destination:
+                  summary: Nx destination is not a Brale-custodied wallet
+                  value:
+                    type: non_custodial_destination
+                    status: 422
+                    code: ValidationError
+                    detail: Nx transfers can only go to Brale-custodied wallets. The destination must be a Brale-custodied address on the same Nx network.
+                    values:
+                      - destination.address_id
                 idempotency_key_mismatch:
                   summary: Idempotency-Key reused with a different request
                   value:
