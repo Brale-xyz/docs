@@ -454,6 +454,10 @@ components:
         updated_at:
           type: string
           format: date-time
+          description: >-
+            The latest change to any part of the transfer: its on-chain
+            transactions, its bank payment, or the refund of that payment.
+            Changes to `payment_details` do not move `updated_at`.
           example: '2026-01-01T00:00:00Z'
     TransferCreatedBy:
       title: TransferCreatedBy
@@ -1526,7 +1530,6 @@ components:
         - address
         - phone_number
         - email
-        - website
         - business_controller
         - tos_attestation
       properties:
@@ -1603,6 +1606,8 @@ components:
           $ref: '#/components/schemas/EndUserTosAttestation'
         website:
           type: string
+          nullable: true
+          description: Optional. Omit it or send null for a business with no website.
           example: https://example.com
         name:
           type: string
@@ -2114,16 +2119,22 @@ components:
       properties:
         legal_name:
           type: string
-          description: User's legal name
+          description: User's legal name. Used for the ownership check, which
+            compares it with the account holder name from the user's bank. For
+            a business account, send the business's legal name as the bank has it.
           example: John Doe
         email_address:
           type: string
-          description: User's email address
+          description: User's email address. Used for the ownership check. A link
+            passes when the name closely matches and either the email or the phone number
+            also matches.
           example: user@example.com
         phone_number:
           type: string
-          description: User's phone number
-          example: '+1234567890'
+          description: User's phone number in E.164 format. Used for the ownership
+            check. A link passes when the name closely matches and either the email or
+            the phone number also matches.
+          example: '+15035550123'
         date_of_birth:
           type: string
           description: User's date of birth
@@ -2152,7 +2163,7 @@ components:
         link_token:
           type: string
           description: Plaid Link token
-          example: link-sandbox-123456789
+          example: link-production-123456789
         expiration:
           type: string
           description: ISO 8601 expiration
@@ -2703,9 +2714,12 @@ paths:
           schema:
             type: string
           description: >-
-            Filter transfers by currency or token identifier. Matches transfers
-            where the source **or** destination `value_type` equals this value.
-            Case-sensitive. Use canonical API ids from the Coverage page.
+            Filter transfers by token ticker (for example, `USDC`, `SBC`).
+            Matches transfers where the source **or** destination `value_type`
+            equals this value. Use canonical API ids from the Coverage page.
+            Pass `USD` to match transfers with a fiat side. `USD` is applied
+            after paging, so a page can hold fewer than `page[size]` transfers.
+            Keep following `pagination.next` until it is absent.
           example: USDC
         - name: transfer_type
           in: query
@@ -2714,10 +2728,14 @@ paths:
             type: string
           description: >-
             Filter transfers by blockchain chain (for example, `solana`, `base`,
-            `ethereum`). Fiat payment types (for example, `same_day_ach_credit`,
-            `wire`, `fednow_credit`) are not supported as filter values. To find
-            FedNow Transfers, filter by `automation_id` or `address_id` and check
-            `source.transfer_type` or `destination.transfer_type`.
+            `ethereum`) or by fiat transfer type. `ach_credit`,
+            `same_day_ach_credit`, and `ach_debit` match ACH payouts and debits
+            at that speed. `ach` matches any standard ACH transfer. `wire` and
+            `fednow_credit` match payments on that rail in either direction. A
+            fiat transfer type is applied after paging, so a page can hold fewer
+            than `page[size]` transfers. Keep following `pagination.next` until
+            it is absent. An unsupported value returns `400` with type
+            `invalid_transfer_type`.
           example: polygon
         - name: transaction_id
           in: query
@@ -2741,6 +2759,34 @@ paths:
             (AND). Returns `200` with an empty `transfers` array when nothing
             matches. A value longer than 255 characters returns `400`.
           example: inv-123
+        - name: updated_from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: >-
+            Only return transfers whose `updated_at` is on or after this UTC
+            day, as `YYYY-MM-DD`. `updated_at` is the latest change to any part
+            of the transfer: its on-chain transactions, its bank payment, or the
+            refund of that payment. A transfer is returned only for the day of
+            its latest change. Results stay ordered by `created_at`, newest
+            first. Must be within the last 31 days. Changes to
+            `payment_details` (IMAD, OMAD, trace number) do not move
+            `updated_at`. Subscribe to `transfer.payment_details_updated` for
+            those.
+          example: '2026-12-01'
+        - name: updated_to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: >-
+            Only return transfers whose `updated_at` is on or before this UTC
+            day, as `YYYY-MM-DD`. The whole day is included. Requires
+            `updated_from`.
+          example: '2026-12-07'
         - name: page[size]
           in: query
           required: false
@@ -2771,6 +2817,24 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/TransfersList'
+        '400':
+          description: >-
+            A filter is invalid. Invalid `updated_from` or `updated_to` values
+            return one of these `type` values, with the offending parameter
+            names in `values`: `invalid_updated_from`, `invalid_updated_to`,
+            `updated_from_required`, `invalid_updated_range`,
+            `updated_from_too_old`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorV2'
+              example:
+                type: updated_from_too_old
+                status: 400
+                code: ValidationError
+                detail: updated_from must be within the last 31 days.
+                values:
+                  - updated_from
     post:
       tags:
         - Transfers
@@ -2966,6 +3030,19 @@ paths:
             with the same `Idempotency-Key` and body. Brale does not store this
             response for the key, so the same request succeeds once support has
             fixed the brand Account.
+
+
+            For an `nx` or `nx_testnet` transfer, Brale also returns
+            `non_custodial_destination` (`ValidationError`, `values:
+            ["destination.address_id"]`) when the destination is not a
+            Brale-custodied wallet on the same Nx network. The destination must
+            be one of your Account's Brale-custodied wallets, or an external
+            Address you registered whose address is an active Brale-custodied
+            wallet on the same Nx network. That wallet can belong to any
+            Account. Brale rejects unknown Addresses, external wallets, wallets
+            on the other Nx network, and wallets that are not yet active. Brale
+            does not store this response for the `Idempotency-Key`, so the same
+            request can succeed once the destination wallet becomes active.
           content:
             application/json:
               schema:
@@ -2973,6 +3050,15 @@ paths:
                   - $ref: '#/components/schemas/ApiErrorV2'
                   - $ref: '#/components/schemas/IdempotencyErrorTransition'
               examples:
+                non_custodial_destination:
+                  summary: Nx destination is not a Brale-custodied wallet
+                  value:
+                    type: non_custodial_destination
+                    status: 422
+                    code: ValidationError
+                    detail: Nx transfers can only go to Brale-custodied wallets. The destination must be a Brale-custodied address on the same Nx network.
+                    values:
+                      - destination.address_id
                 idempotency_key_mismatch:
                   summary: Idempotency-Key reused with a different request
                   value:

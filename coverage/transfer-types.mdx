@@ -29,6 +29,7 @@ Brale supports these transfer types (onchain and offchain payment rails) for fun
 | `hedera` | Hedera |
 | `kusama` | Polkadot / Kusama |
 | `monad` | Monad |
+| `nx` | Nx |
 | `optimism` | Optimism |
 | `polygon` | Polygon |
 | `pulsechain` | PulseChain |
@@ -69,6 +70,10 @@ Unknown values return an `invalid_transfer_type` error.
 | `rtp_credit` | RTP Credit (no longer available as of Oct 30, 2026) |
 | `fednow_credit` | FedNow Credit. Inbound through [Automations](/guides/fednow-inbound) and outbound through [Transfers](/guides/fednow-outbound). Available on every Brale account. |
 
+### Filtering transfer lists by offchain type
+
+[List transfers](/api-reference/brale/list-transfers#filtering-by-fiat-transfer-type) accepts `ach`, `ach_credit`, `ach_debit`, `same_day_ach_credit`, `wire`, and `fednow_credit` as `transfer_type` filter values. `ach` is a list filter value only and matches any standard ACH transfer. `rtp_credit` is not accepted as a list filter.
+
 <Note>
   The [Automation deposit simulator](/api-reference/brale/simulate-automation-deposit) takes its own input values (`ach`, `wire`, `fednow`). These are not `transfer_type` identifiers. A simulated `fednow` deposit produces a Transfer with `source.transfer_type: fednow_credit`.
 </Note>
@@ -87,6 +92,7 @@ Use these values when working in testnet. They mirror the corresponding mainnet 
 | `cardano_testnet` | Cardano Testnet |
 | `chia_testnet` | Chia Testnet |
 | `monad_testnet` | Monad Testnet |
+| `nx_testnet` | Nx Testnet |
 | `pulsechain_testnet` | PulseChain Testnet |
 | `radius_testnet` | Radius Testnet |
 | `robinhood_testnet` | Robinhood Chain Testnet |
@@ -99,10 +105,11 @@ Use these values when working in testnet. They mirror the corresponding mainnet 
 | `tx_testnet` | Tx Testnet |
 | `verona_testnet` | Verona Testnet |
 | `worldchain_testnet` | Worldchain Sepolia Testnet |
+| `xrp_ledger_testnet` | XRP Ledger Testnet |
 
 ## Supported `transfer_type` values by `value_type`
 
-Not every `value_type` is available on every `transfer_type`. The tables below list the supported `transfer_type` values for USDC, USDT, RLUSD, PYUSD, and USDG.
+Not every `value_type` is available on every `transfer_type`. The tables below list the supported `transfer_type` values for USDC, USDT, RLUSD, PYUSD, USDG, and USDC.e.
 
 ### Supported `transfer_type` values for USDC
 
@@ -120,6 +127,7 @@ Not every `value_type` is available on every `transfer_type`. The tables below l
 | `solana` | Solana |
 | `stellar` | Stellar |
 | `xrp_ledger` | XRP Ledger |
+| `xrp_ledger_testnet` | XRP Ledger Testnet |
 
 ### Supported `transfer_type` values for USDT
 
@@ -151,6 +159,12 @@ Not every `value_type` is available on every `transfer_type`. The tables below l
 | `robinhood` | Robinhood Chain |
 | `ethereum` | Ethereum |
 | `solana` | Solana |
+
+### Supported `transfer_type` values for USDC.e
+
+| transfer\_type (API id) | Name |
+| --- | --- |
+| `tempo` | Tempo |
 
 <Info>
   For Brale-issued `value_type` stablecoins (e.g., `SBC`, `USDGLO`), see [Token Contracts](/coverage/token-contracts) for supported `transfer_type` values and contract addresses. Contact [support@brale.xyz](mailto:support@brale.xyz) for chains not listed.

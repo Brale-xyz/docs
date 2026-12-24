@@ -24,4 +24,25 @@ A request with `destination.transfer_type: "rtp_credit"` returns `400`:
 
 Brale does not create a Transfer for this request. Add `fednow_credit` to the destination bank Address, then resend the payout with `destination.transfer_type: "fednow_credit"` and a new `Idempotency-Key`. See [Migrate from `rtp_credit` to `fednow_credit`](/guides/fednow-outbound#migrate-from-rtp_credit-to-fednow_credit).
 
+### Nx destination errors
+
+Transfers with `transfer_type: "nx"` or `"nx_testnet"` can only go to Brale-custodied wallets on the same Nx network. The destination `address_id` must be one of these:
+
+- One of your Account's Brale-custodied wallets.
+- An external Address you registered whose address is an active Brale-custodied wallet on the same Nx network. That wallet can belong to any Account.
+
+Any other destination returns `422`. This includes unknown Addresses, external wallets, wallets on the other Nx network, and wallets that are not yet active.
+
+```json Response (422)
+{
+  "code": "ValidationError",
+  "status": 422,
+  "type": "non_custodial_destination",
+  "values": ["destination.address_id"],
+  "detail": "Nx transfers can only go to Brale-custodied wallets. The destination must be a Brale-custodied address on the same Nx network."
+}
+```
+
+Brale does not create a Transfer for this request and does not store the response for the `Idempotency-Key`. If the destination wallet is still being created, retry with the same `Idempotency-Key` and body once it becomes active.
+
 Use the playground below to try this endpoint directly, or review the OpenAPI details in the right panel.

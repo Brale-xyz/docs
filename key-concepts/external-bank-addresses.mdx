@@ -76,6 +76,29 @@ For a full walkthrough, see [Key Concepts → Addresses → Create addresses thr
 
 After registration, you can check the linked account's USD balance with `GET /accounts/{account_id}/addresses/{address_id}/balance?transfer_type=ach_debit&value_type=USD`. See [Get A Balance](/guides/how-to/get-a-balance#plaid-linked-bank-balance).
 
+### Plaid Link says "Unable to verify account"
+
+When a user links a bank through Plaid, Brale checks that the user owns the account. Brale compares the `legal_name`, `email_address`, and `phone_number` you send to [Create a Plaid link token](/api-reference/brale/create-plaid-link-token) with the account holder details from the user's bank. A link passes only when the name closely matches and either the email or the phone number also matches. A field you don't send can't match.
+
+**What the user sees:** Plaid Link shows "Unable to verify account: your [bank] contact information may be out of date."
+
+**What your integration sees:**
+
+- Plaid Link exits with status `requires_account_selection` and no error code.
+- Plaid doesn't return a `public_token`, so you never call [Register the account via Plaid](/api-reference/brale/register-financial-institution-account-via-plaid-and-return-address-id).
+
+**Common causes:**
+
+| Cause | Fix |
+| ----- | --- |
+| Only `email_address` sent, no name | Send `legal_name`. |
+| Name closely matches, but no email or phone sent | Send both `email_address` and `phone_number`. |
+| Email or phone differs from the bank's | Use the contact details the user has at that bank. |
+| The selected account belongs to someone else, such as a family member | The user must link an account in their own name. The check fails by design. |
+| Business name sent in a short or trade-name form | Send the business's full legal name. |
+
+**Get help:** Send Brale support the `link_session_id` from the `onExit` metadata in Plaid Link. Brale can tell you which field didn't match.
+
 ## Direct bank entry flow
 
 Submit bank account details directly using the Addresses API:

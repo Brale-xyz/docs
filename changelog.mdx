@@ -3,6 +3,32 @@ title: "Changelog"
 description: "The latest updates and improvements to the Brale platform."
 ---
 
+<Update label="2026-12-21" description="Week of December 21" tags={["New", "Update"]}>
+  ## Bridged USDC on Tempo
+
+  Brale now supports `USDC.e`, Bridged USDC (Stargate), on the `tempo` transfer type. `USDC.e` is backed 1:1 by Circle USDC. See [Value types](/coverage/value-types) and [Supported `transfer_type` values for USDC.e](/coverage/transfer-types#supported-transfer_type-values-for-usdce).
+
+  ## Updates
+
+  - **Plaid Link ownership check:** When a user links a bank through Plaid, Brale compares the `legal_name`, `email_address`, and `phone_number` from your [link token request](/api-reference/brale/create-plaid-link-token) with the bank's account holder details. A link passes only when the name closely matches and either the email or phone also matches. Send all three fields, with `phone_number` in E.164 format. If the check fails, Plaid Link shows "Unable to verify account". See [Troubleshooting the ownership check](/key-concepts/external-bank-addresses#plaid-link-says-unable-to-verify-account).
+</Update>
+
+<Update label="2026-12-14" description="Week of December 14" tags={["New", "Update"]}>
+  ## Filter transfers by update window and fiat type
+
+  `GET /accounts/{account_id}/transfers` now accepts `updated_from` and `updated_to`. Each takes a whole UTC day as `YYYY-MM-DD`, and both days are included. Use them to pick up transfers that changed after they completed, such as ACH returns. `updated_from` must be within the last 31 days and is required when you send `updated_to`. Invalid values return `400` with type `invalid_updated_from`, `invalid_updated_to`, `updated_from_required`, `invalid_updated_range`, or `updated_from_too_old`.
+
+  A transfer's `updated_at` is now the latest change to any part of the transfer: its on-chain transactions, its bank payment, or the refund of that payment. Changes to `payment_details` do not move `updated_at`. Use [`transfer.payment_details_updated`](/webhooks/webhook-events#transferpayment_details_updated) for those.
+
+  `transfer_type` on the list endpoint now accepts `ach`, `ach_credit`, `ach_debit`, `same_day_ach_credit`, `wire`, and `fednow_credit`. `value_type=USD` matches transfers with a fiat side. Brale applies these filters after paging, so a page can hold fewer than `page[size]` transfers. Keep following `pagination.next` until it is absent. See [List transfers](/api-reference/brale/list-transfers#filtering-by-fiat-transfer-type).
+
+  The `transfer_type` filter on `GET /accounts/{account_id}/addresses` now matches fiat transfer types on an address in either role, source or destination. See [Fetch all addresses](/api-reference/brale/list-addresses).
+
+  ## Optional website on business accounts
+
+  `website` is now optional when you create a business account with `POST /accounts`. Omit the field or send `"website": null` for a business with no website. Previously, sending `null` returned `400`. See [Accounts](/key-concepts/accounts).
+</Update>
+
 <Update label="2026-12-07" description="Week of December 7" tags={["New", "Update"]}>
   ## Customer reference on transfers
 
