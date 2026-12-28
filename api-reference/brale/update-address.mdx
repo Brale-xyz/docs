@@ -20,9 +20,9 @@ PATCH https://api.brale.xyz/accounts/{account_id}/addresses/{address_id}
 | --- | --- | --- |
 | `name` | string | Rename the address. |
 | `status` | string | `"archived"` to archive, `"active"` to unarchive (external addresses only — custodial addresses cannot be unarchived). |
-| `additional_transfer_types` | array of strings | Add new rails to the address (e.g. `"wire"`, `"fednow_credit"`, `"solana"`). For bank addresses, supply `bank_address` and `beneficiary_address` before adding `wire`. |
-| `bank_address` | object | Street address of the bank. Required for bank addresses before enabling wire. |
-| `beneficiary_address` | object | Street address of the beneficiary. Required for bank addresses before enabling wire. |
+| `additional_transfer_types` | array of strings | Add new rails to the address (e.g. `"wire"`, `"fednow_credit"`, `"solana"`). For bank addresses, the address must have a `beneficiary_address` before you add `wire`. You can send both in the same request. |
+| `bank_address` | object | Street address of the bank. Optional, including for wire. `state` must be a two-letter uppercase US state code. |
+| `beneficiary_address` | object | Street address of the beneficiary. Required for bank addresses before enabling wire, with `street_line_1`, `city`, `state`, and `zip`. `state` must be a two-letter uppercase US state code, such as `TX`. |
 | `account_holder_type` | string | Bank addresses only. `"individual"` or `"business"`. Can be set only while it is not set yet. Sending the value that is already stored succeeds with no change; a different value returns `400` `account_holder_type_already_set`. |
 | `date_of_birth` | string | Bank addresses only. Individual recipient's date of birth in `YYYY-MM-DD` format. Can be set only while no date of birth is stored. Sending the stored value succeeds with no change. A different value returns `400` `date_of_birth_already_set`. |
 
@@ -53,6 +53,26 @@ To send FedNow payouts to an existing bank address, such as an ACH recipient, ad
 ```
 
 An address with `["ach_credit"]` becomes `["ach_credit", "fednow_credit"]`. The address `id` does not change, so existing references keep working. `bank_address` and `beneficiary_address` are not required to add `fednow_credit`. Confirm `fednow_credit` is present before sending a payout. See [Send FedNow payouts](/guides/fednow-outbound).
+
+### Add wire to an existing recipient
+
+To send wires to an existing bank address, such as an ACH-only recipient, send `beneficiary_address` and `additional_transfer_types: ["wire"]` in the same request. `bank_address` is optional.
+
+```json Request
+{
+  "additional_transfer_types": ["wire"],
+  "beneficiary_address": {
+    "street_line_1": "100 Example St",
+    "city": "Springfield",
+    "state": "CA",
+    "zip": "90001"
+  }
+}
+```
+
+This also works for an address that Brale support re-enabled after a return, such as `R03`. The address `id` does not change. [Retrieve the address](/api-reference/brale/get-address) and confirm `status` is `active` and `transfer_types` includes `wire` before you send a wire.
+
+If the routing number cannot receive wires, Brale returns `routing_number_not_wire_eligible` and does not add `wire`. See [Wire errors](/api-reference/brale/create-address#wire-errors).
 
 ### Set the account holder type
 

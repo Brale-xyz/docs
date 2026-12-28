@@ -140,7 +140,7 @@ Use the [Create a new external address](/api-reference/brale/create-address) end
 **POST** `/accounts/{account_id}/addresses/external`
 
 <Note>
-For Direct bank entry, `bank_address` and `beneficiary_address` are required only when `transfer_types` includes `wire`. They are optional for `ach_credit`, `same_day_ach_credit`, and `fednow_credit`. Omit these fields for addresses without `wire` unless you have accurate values. Do not use placeholder or generic bank addresses.
+For Direct bank entry, `beneficiary_address` is required only when `transfer_types` includes `wire`. It must include `street_line_1`, `city`, `state`, and `zip`. `bank_address` is optional for every transfer type, including `wire`. In both objects, `state` must be a two-letter uppercase US state code, such as `TX`. Omit these fields unless you have accurate values. Do not use placeholder or generic addresses.
 </Note>
 
 | Field                 | ACH Credit | Same Day ACH Credit | FedNow Credit (`fednow_credit`) | Wire     |
@@ -150,10 +150,10 @@ For Direct bank entry, `bank_address` and `beneficiary_address` are required onl
 | `routing_number`      | Required   | Required            | Required                        | Required |
 | `account_type`        | Required   | Required            | Required                        | Required |
 | `transfer_types`      | Required   | Required            | Required                        | Required |
-| `bank_address`        | Optional   | Optional            | Optional                        | Required |
+| `bank_address`        | Optional   | Optional            | Optional                        | Optional |
 | `beneficiary_address` | Optional   | Optional            | Optional                        | Required |
 
-Send `account_number` and `routing_number` as strings so leading zeros are preserved.
+Send `account_number` and `routing_number` as strings so leading zeros are preserved. If the routing number cannot receive wires, Brale returns `routing_number_not_wire_eligible`. See [Wire errors](/api-reference/brale/create-address#wire-errors).
 
 <Note>
 Brale validates the format of Direct bank entry details, such as the routing number. Brale does not verify that the account exists or who owns it. An invalid account surfaces later as an ACH return (for example, `R03`) through a [`transfer.failed`](/webhooks/webhook-events#transfer-failed) webhook. See [External bank addresses → Validation](/key-concepts/external-bank-addresses#validation).
