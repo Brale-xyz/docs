@@ -11,7 +11,7 @@ When you submit a [transfer](/key-concepts/transfers) through the Brale API, the
   Settlement times are typical and not guaranteed. Actual times may vary based on bank processing, network congestion, or other factors.
 </Warning>
 
-- **Business days** exclude US federal holidays, weekends, and bank holidays.
+- **Business days** exclude US federal holidays, weekends, and bank holidays. See [Bank holidays and early closures](#bank-holidays-and-early-closures).
 - **Standard cut-off times** are the latest time a transfer can be submitted for same-day processing. Transfers submitted after the cut-off are queued for the next business day.
 - For guaranteed SLAs or extended cut-off windows, MSAs are available.
 
@@ -98,6 +98,17 @@ ACH debit (pull) transfers settle within 1 to 3 business days based on risk cont
 FedNow is the Federal Reserve's instant payment service. It runs around the clock, including weekends and holidays, and has no business-day cut-off. The recipient's bank (outbound) or the payer's bank (inbound) must participate in FedNow. FedNow payments are final once they settle.
 
 FedNow availability does not guarantee instant end-to-end completion. Brale reviews, bank processing, and the onchain mint or burn can add time. Track the Transfer `status` instead of assuming completion. See the [FedNow overview](/guides/fednow).
+
+### Bank holidays and early closures
+
+Wire and ACH transfers, including Same-Day ACH, do not process on US bank holidays. Transfers submitted on a bank holiday, or after the cut-off on the business day before it, are queued and process on the next business day. When a holiday falls on a Friday or Monday, it creates a three-day weekend, and settlement can take longer than usual.
+
+Business days next to a holiday, such as Christmas Eve or New Year's Eve, can have reduced banking partner hours. On these days, wire and ACH cut-offs can be earlier than the standard times on this page. Wires submitted after the early cut-off settle on the next business day, even if other banks are open.
+
+- **Submit early.** Send time-sensitive wire and ACH transfers by the end of the business day before a holiday or a day with reduced hours.
+- **Watch for notices.** Brale announces holiday closures and early cut-offs through your support channel ahead of each holiday. Plan around the dates in the notice.
+- **Inbound wires.** Inbound wires that arrive after the cut-off, or on a holiday, are recognized on the next business day.
+- **Use FedNow or onchain transfers.** [FedNow](#fednow-credit) runs 24/7/365, including holidays, for participating banks. Onchain transfers are not affected by bank holidays.
 
 ## Onchain Transfer Timing
 
