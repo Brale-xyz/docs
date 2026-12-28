@@ -3,6 +3,16 @@ title: "Changelog"
 description: "The latest updates and improvements to the Brale platform."
 ---
 
+<Update label="2026-12-28" description="Week of December 28" tags={["New", "Update"]}>
+  ## Nx transfer types
+
+  Brale now supports the `nx` (mainnet) and `nx_testnet` (testnet) transfer types. See [Transfer types](/coverage/transfer-types).
+
+  ## Updates
+
+  - **Nx destinations must be Brale-custodied:** An `nx` or `nx_testnet` transfer can only go to an active Brale-custodied wallet on the same Nx network. The wallet can be your Account's own, or belong to any Account through an external Address you registered. Other destinations return `422` with `type: "non_custodial_destination"`, and Brale does not create the Transfer. Brale does not store this response for the `Idempotency-Key`, so you can retry the same request once the destination wallet is active. See [Nx destination errors](/api-reference/brale/create-transfer#nx-destination-errors).
+</Update>
+
 <Update label="2026-12-21" description="Week of December 21" tags={["New", "Update"]}>
   ## Bridged USDC on Tempo
 
