@@ -73,7 +73,7 @@ Each blockchain has its own address format. EVM-compatible chains share addresse
 
 ## Offchain bank account (Direct bank entry)
 
-Direct bank entry supports `wire`, `ach_credit`, `same_day_ach_credit`, and `fednow_credit`. RTP payouts (`rtp_credit`) ended on October 30, 2026. `bank_address` and `beneficiary_address` are required only when `transfer_types` includes `wire`. Omit those fields for ACH-only addresses unless you have accurate values—do not enter placeholder or generic bank addresses.
+Direct bank entry supports `wire`, `ach_credit`, `same_day_ach_credit`, and `fednow_credit`. RTP payouts (`rtp_credit`) ended on October 30, 2026. `beneficiary_address` is required only when `transfer_types` includes `wire`, with `street_line_1`, `city`, `state`, and `zip`. `bank_address` is optional, including for `wire`. Use a two-letter uppercase US state code for `state`, such as `TX`. Omit these fields unless you have accurate values. Do not enter placeholder or generic addresses.
 
 <Note>
 Need `ach_debit`? Use the [Plaid-linked bank account flow](/key-concepts/addresses#create-via-plaid-linked-bank-account). Direct bank entry supports `wire`, `ach_credit`, `same_day_ach_credit`, and `fednow_credit`, but **not** `ach_debit`.
@@ -102,12 +102,6 @@ Need `ach_debit`? Use the [Plaid-linked bank account flow](/key-concepts/address
   "routing_number": "071000013",
   "account_type": "checking",
   "transfer_types": ["wire"],
-  "bank_address": {
-    "street_line_1": "10 N Upper Wacker Dr",
-    "city": "Chicago",
-    "state": "IL",
-    "zip": "60606"
-  },
   "beneficiary_address": {
     "street_line_1": "200 Main St",
     "city": "Naperville",
@@ -116,6 +110,8 @@ Need `ach_debit`? Use the [Plaid-linked bank account flow](/key-concepts/address
   }
 }
 ```
+
+If the routing number cannot receive wires, Brale returns `routing_number_not_wire_eligible`. See [Wire errors](/api-reference/brale/create-address#wire-errors).
 
 ## Example request
 

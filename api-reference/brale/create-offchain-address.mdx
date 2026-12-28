@@ -20,7 +20,9 @@ See [Authentication](/key-concepts/authentication#scopes) for a least-privilege 
 The request body is the same as the Direct bank entry body for [`POST /accounts/{account_id}/addresses/external`](/api-reference/brale/create-address). Field requirements depend on `transfer_types`:
 
 - `owner`, `account_number`, `routing_number`, `account_type`, and `transfer_types` are required.
-- `bank_address` and `beneficiary_address` are required when `transfer_types` includes `wire`. Omit them for ACH-only or FedNow-only addresses unless you have accurate values.
+- `beneficiary_address` is required when `transfer_types` includes `wire`, with `street_line_1`, `city`, `state`, and `zip`. `bank_address` is optional, including for `wire`. Omit both for ACH-only or FedNow-only addresses unless you have accurate values.
+- `state` in `bank_address` and `beneficiary_address` must be a two-letter uppercase US state code, such as `TX`.
+- If the routing number cannot receive wires, Brale returns `routing_number_not_wire_eligible`. See [Wire errors](/api-reference/brale/create-address#wire-errors).
 - Send `account_number` and `routing_number` as strings so leading zeros are preserved.
 
 ### Example request
