@@ -71,6 +71,19 @@ Use this checklist when integrating and operating at volume.
 - Common cause: `destination.transfer_type` on `POST /accounts/{account_id}/transfers` is `rtp_credit`.
 - Fix: confirm the destination bank Address lists `fednow_credit` in `transfer_types`, then set `destination.transfer_type` to `fednow_credit`. Brale did not create a Transfer for the rejected request. See [Migrate from `rtp_credit` to `fednow_credit`](/guides/fednow-outbound#migrate-from-rtp_credit-to-fednow_credit).
 
+### 400 `token_not_found` on transfer creation
+
+- Response `detail`: `Token not found`.
+- Cause: on `POST /accounts/{account_id}/transfers`, `source.value_type` is not available on `source.transfer_type`, or the token is not enabled for your account in that direction. For a USDT source, the usual cause is that USDT conversion is not enabled for your account.
+- Fix: check the pair in [Transfer Types](/coverage/transfer-types#supported-transfer_type-values-by-value_type). For USDT, contact [support@brale.xyz](mailto:support@brale.xyz) to enable conversion. Then [swap the USDT to a Brale-issued stablecoin](/guides/stablecoin-to-stablecoin-swap#swap-usdt-to-a-brale-issued-stablecoin) before you pay out to USD.
+- Brale stores this response against the `Idempotency-Key`. After you fix the request, or after Brale enables the token, send it with a new `Idempotency-Key`.
+
+### 400 `path_not_supported` on transfer creation
+
+- Cause: the source and destination cannot be combined in one Transfer. For example, a USDC source with a USD `wire` destination. Only Brale-issued stablecoins can be paid out directly to USD.
+- Fix: swap the externally issued stablecoin, such as USDC or USDT, to a Brale-issued stablecoin first. Then create the payout from the Brale-issued stablecoin. See [Stablecoin to fiat offramp](/guides/stablecoin-to-fiat-offramp).
+- Brale stores this response against the `Idempotency-Key`. After you fix the request, send it with a new `Idempotency-Key`.
+
 ### 404 `compatible_address_not_found`
 
 - Causes:

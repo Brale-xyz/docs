@@ -2959,7 +2959,7 @@ paths:
                 $ref: '#/components/schemas/Transfer'
         '400':
           description: >
-            The transfer amount is invalid. Known cases include:
+            The request is invalid. Known cases include:
 
 
             - `invalid_amount` with `detail` `Invalid transfer amount`:
@@ -2970,6 +2970,22 @@ paths:
 
             - `invalid_amount_currency`: `amount.currency` is not supported for
             the account (for example, `BTC`).
+
+            - `token_not_found` with `detail` `Token not found`:
+            `source.value_type` is not available on `source.transfer_type`, or
+            the token is not enabled for the account in that direction. For a
+            USDT source, the usual cause is that USDT conversion is not enabled.
+            Contact support@brale.xyz to request it.
+
+            - `path_not_supported`: the source and destination cannot be
+            combined in one transfer, for example USDC to `wire`. Only
+            Brale-issued stablecoins can be paid out directly to USD. Swap an
+            externally issued stablecoin, such as USDC or USDT, to a Brale-issued
+            stablecoin first.
+
+            Brale stores `token_not_found` and `path_not_supported` responses
+            against the `Idempotency-Key`. After fixing the request, or after
+            Brale enables the token, send a new `Idempotency-Key`.
 
             A `customer_reference_id` that is empty, longer than 255 characters,
             or not printable ASCII (including a trailing newline) also returns

@@ -157,7 +157,8 @@ To find the transfer, filter the list endpoint by the same value. See [Filtering
 | Swap<br/>(Stablecoin ↔ Stablecoin) | USDC / solana  | SBC / solana                        | 1:1 swap from USDC to SBC with no slippage |
 | Onramp to USDC (Automation + swap) | SBC / solana   | USDC / solana (external address)    | Swap SBC minted by a USD Automation to USDC and send it to a recipient wallet. See [Onramp to USDC](/key-concepts/automations#onramp-to-usdc). |
 | On-chain Payout                    | USDC / polygon | USDC / polygon (external address)   | Pay a recipient wallet                     |
-| USDC off-ramp (wire)               | USDC / polygon | USD / wire                          | Offramp USDC to wire                       |
+| USDC off-ramp, step 1 (swap)       | USDC / polygon | SBC / polygon                       | Swap USDC to a Brale-issued stablecoin in a Brale internal Address |
+| USDC off-ramp, step 2 (payout)     | SBC / polygon  | USD / wire                          | Redeem SBC on Polygon to USD via wire after the swap is `complete` |
 | SBC branded ACH payout             | SBC / base     | USD / ach_credit + brand            | ACH payout with brand on statement         |
 | SBC branded wire payout            | SBC / base     | USD / wire + brand                  | Wire payout with brand as the sender       |
 
@@ -395,7 +396,7 @@ Send USD over FedNow from stablecoins held in a funded Brale internal Address. T
 
 ## Stablecoin Swaps
 
-Swap USDC to your own stablecoin (YSBC). All stablecoin swaps are 1:1 with no slippage.
+Swap USDC to your own stablecoin (YSBC). Swaps between Brale-issued stablecoins and USDC are 1:1 with no slippage. For USDT, pricing follows your Brale agreement.
 
 **POST** `https://api.brale.xyz/accounts/account_id/transfers`
 

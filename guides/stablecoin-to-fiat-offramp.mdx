@@ -4,6 +4,7 @@ description: "Convert stablecoins to USD and withdraw to bank accounts via wire,
 ---
 
 import RtpUnavailable from '/snippets/rtp-unavailable.mdx';
+import BraleIssuedPayoutSource from '/snippets/brale-issued-payout-source.mdx';
 
 In order to submit a stablecoin-to-fiat transaction, first you need to:
 
@@ -15,6 +16,8 @@ In order to submit a stablecoin-to-fiat transaction, first you need to:
 **Important** — Brale can only off-ramp stablecoins that are already held in a Brale internal address.
 If stablecoins are currently in an external or self-custody wallet, they must first be transferred to a Brale internal address before you submit the fiat payout request.
 </Warning>
+
+<BraleIssuedPayoutSource />
 
 ## Link an Address to your customer's Account
 
@@ -217,10 +220,11 @@ If Brale refunds the payout, it reports the refund separately with `transfer.ref
 
 ## Self-custody redemption
 
-If your customer holds stablecoins in a self-custody or external wallet (for example, Crossmint), the redemption is a two-step process:
+If your customer holds stablecoins in a self-custody or external wallet (for example, Crossmint), the redemption takes these steps:
 
 1. Transfer the stablecoins from the external wallet to a Brale internal address.
-2. Submit the off-ramp transfer from that internal address to the customer's bank account.
+2. If the stablecoins are externally issued, such as USDC or USDT, swap them to a Brale-issued stablecoin in that internal address.
+3. Submit the off-ramp transfer from that internal address to the customer's bank account.
 
 ### Step-by-step example
 
@@ -228,8 +232,9 @@ If your customer holds stablecoins in a self-custody or external wallet (for exa
 2. You retrieve or display the appropriate Brale internal deposit address for the supported chain.
 3. Your customer sends the stablecoins from their external wallet to that Brale internal address.
 4. Wait until the on-chain deposit is confirmed and the funds are held in the Brale internal address.
-5. Submit the stablecoin-to-fiat transfer using that internal address as the source and the customer's bank address as the destination.
-6. Brale burns or converts the stablecoins and sends USD to the destination bank account.
+5. Swap the USDC to a Brale-issued stablecoin, such as SBC, in the same internal address. See [Stablecoin to stablecoin swap](/guides/stablecoin-to-stablecoin-swap). Wait for the swap Transfer to reach `complete`. Skip this step if your customer already holds a Brale-issued stablecoin.
+6. Submit the stablecoin-to-fiat transfer using that internal address and the Brale-issued stablecoin as the source, and the customer's bank address as the destination.
+7. Brale burns the stablecoins and sends USD to the destination bank account.
 
 ```mermaid
 sequenceDiagram
@@ -240,12 +245,15 @@ sequenceDiagram
     C->>W: Initiate redemption
     W->>B: Transfer stablecoins to Brale internal address
     B->>B: Receive stablecoins in internal address
-    B->>B: Burn / convert stablecoins
+    opt Externally issued stablecoin (for example, USDC)
+        B->>B: Swap to a Brale-issued stablecoin
+    end
+    B->>B: Burn Brale-issued stablecoins
     B->>BA: Send USD payout
     B->>C: Redemption complete
 ```
 
-Once the stablecoins have arrived in the Brale internal address, submit the off-ramp transfer:
+Once the Brale-issued stablecoins are held in the Brale internal address, submit the off-ramp transfer:
 
 **POST** `https://api.brale.xyz/accounts/account_id/transfers`
 
