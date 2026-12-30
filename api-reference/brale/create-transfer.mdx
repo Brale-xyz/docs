@@ -24,6 +24,17 @@ A request with `destination.transfer_type: "rtp_credit"` returns `400`:
 
 Brale does not create a Transfer for this request. Add `fednow_credit` to the destination bank Address, then resend the payout with `destination.transfer_type: "fednow_credit"` and a new `Idempotency-Key`. See [Migrate from `rtp_credit` to `fednow_credit`](/guides/fednow-outbound#migrate-from-rtp_credit-to-fednow_credit).
 
+### Payout source errors
+
+Only Brale-issued stablecoins, such as `SBC` or `USDB`, can be paid out directly to USD on `wire`, `ach_credit`, `same_day_ach_credit`, or `fednow_credit`. To pay out USDC, USDT, or another externally issued stablecoin, first swap it to a Brale-issued stablecoin in a Brale internal Address. Wait for the swap to reach `complete`, then create the payout. See [Stablecoin to fiat offramp](/guides/stablecoin-to-fiat-offramp).
+
+| Status | `type` | Cause | Fix |
+| --- | --- | --- | --- |
+| `400` | `token_not_found` | `source.value_type` is not available on `source.transfer_type`, or the token is not enabled for your account in that direction. For a USDT source, the usual cause is that USDT conversion is not enabled. | Check the pair in [Transfer Types](/coverage/transfer-types#supported-transfer_type-values-by-value_type). For USDT, contact [support@brale.xyz](mailto:support@brale.xyz) to enable conversion, then [swap to a Brale-issued stablecoin](/guides/stablecoin-to-stablecoin-swap#swap-usdt-to-a-brale-issued-stablecoin). |
+| `400` | `path_not_supported` | The source and destination cannot be combined in one Transfer, for example USDC to `wire`. | Swap to a Brale-issued stablecoin, then create the payout. |
+
+Brale stores both responses against the `Idempotency-Key`. After you fix the request, or after Brale enables the token, send it with a new `Idempotency-Key`.
+
 ### Nx destination errors
 
 Transfers with `transfer_type: "nx"` or `"nx_testnet"` can only go to Brale-custodied wallets on the same Nx network. The destination `address_id` must be one of these:

@@ -42,15 +42,43 @@ Swap between Brale-issued stablecoins, USDC, and Paxos-issued stablecoins 1:1 wi
     "value": "100",
     "currency": "USD"
   },
-  "sourceAddress": {
-    "addressId": "2VcUIonJeVQzFoBuC7LdFT0dRe4",
-    "valueType": "USDC",
-    "transferType": "solana"
+  "source": {
+    "address_id": "2VcUIonJeVQzFoBuC7LdFT0dRe4",
+    "value_type": "USDC",
+    "transfer_type": "solana"
   },
-  "destinationAddress": {
-    "addressId": "2VcUIonJeVQzFoBuC7LdFT0dRe4",
-    "valueType": "YSBC",
-    "transferType": "solana"
+  "destination": {
+    "address_id": "2VcUIonJeVQzFoBuC7LdFT0dRe4",
+    "value_type": "YSBC",
+    "transfer_type": "solana"
   }
 }
 ```
+
+Swaps between two different externally issued stablecoins, such as USDT to USDC, are not supported in one Transfer.
+
+## Swap USDT to a Brale-issued stablecoin
+
+To pay out USDT to USD, first swap it to a Brale-issued stablecoin in a Brale internal Address. Only Brale-issued stablecoins can be paid out directly to USD. See [Stablecoin to fiat offramp](/guides/stablecoin-to-fiat-offramp).
+
+USDT conversion must be enabled for your account. To request it, contact [support@brale.xyz](mailto:support@brale.xyz). Holding or receiving USDT in an internal Address does not mean conversion is enabled. Pricing for USDT swaps follows your Brale agreement.
+
+**POST** `https://api.brale.xyz/accounts/account_id/transfers`
+
+```json title="Request"
+{
+  "amount": { "value": "1.00", "currency": "USD" },
+  "source": {
+    "address_id": "<INTERNAL_ADDRESS_ID>",
+    "value_type": "USDT",
+    "transfer_type": "tron"
+  },
+  "destination": {
+    "address_id": "<INTERNAL_ADDRESS_ID>",
+    "value_type": "SBC",
+    "transfer_type": "tron"
+  }
+}
+```
+
+A `400` `token_not_found` response to a USDT swap usually means USDT conversion is not enabled for your account. See [Troubleshooting](/documentation/troubleshooting#400-token_not_found-on-transfer-creation).
