@@ -9,7 +9,7 @@ Use the playground below to try this endpoint directly, or review the OpenAPI de
 Returns the documents Brale currently requires for an account's KYB verification, including upload status for each. Use this endpoint to poll for required documents instead of relying on the `account.verification.documents_required` webhook.
 
 <Note>
-  For each document with `status: "pending_upload"`, stage the file with [Stage a Verification Document](/api-reference/brale/stage-verification-document) (`POST /documents`), then link it with [Link Verification Documents](/api-reference/brale/link-verification-documents). See [Webhook Events](/webhooks/webhook-events#accountverificationdocuments_required) for the webhook alternative.
+  For each document with `status: "pending_upload"`, stage the file with [Stage a Verification Document](/api-reference/brale/stage-verification-document) (`POST /documents`), then link it with [Link Verification Documents](/api-reference/brale/link-verification-documents). See [Webhook Events](/webhooks/webhook-events#account-verification-documents_required) for the webhook alternative.
 </Note>
 
 ## Example response (200)

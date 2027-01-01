@@ -72,7 +72,7 @@ This flow uses the Plaid Link SDK to securely connect a bank account in two step
 1. [Create a Plaid link token](/api-reference/brale/create-plaid-link-token) — Generate a `link_token` to launch Plaid Link in your front-end.
 2. [Register the account via Plaid](/api-reference/brale/register-financial-institution-account-via-plaid-and-return-address-id) — Exchange the `public_token` from Plaid to create an `address_id`.
 
-For a full walkthrough, see [Key Concepts → Addresses → Create addresses through Plaid](/key-concepts/addresses#create-addresses-through-plaid).
+For a full walkthrough, see [Key Concepts → Addresses → Create via Plaid-linked bank account](/key-concepts/addresses#create-via-plaid-linked-bank-account).
 
 After registration, you can check the linked account's USD balance with `GET /accounts/{account_id}/addresses/{address_id}/balance?transfer_type=ach_debit&value_type=USD`. See [Get A Balance](/guides/how-to/get-a-balance#plaid-linked-bank-balance).
 

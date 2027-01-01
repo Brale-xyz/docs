@@ -10,7 +10,7 @@ Links one or more previously staged document submissions to an account as part o
 
 This endpoint works the same way for business accounts (KYB) and [individual accounts](/guides/individual-accounts) (KYC). For an individual account, stage each individual document, such as `government_photo_id`, with the `person_label` from the webhook payload or the list endpoint. Then link the staged IDs to the individual's `account_id` with this endpoint.
 
-During verification review, Brale may request additional documents. Subscribe to `account.verification.documents_required` to be notified when uploads are needed, or [poll required documents](/api-reference/brale/list-verification-documents). See [Webhook Events](/webhooks/webhook-events#accountverificationdocuments_required).
+During verification review, Brale may request additional documents. Subscribe to `account.verification.documents_required` to be notified when uploads are needed, or [poll required documents](/api-reference/brale/list-verification-documents). See [Webhook Events](/webhooks/webhook-events#account-verification-documents_required).
 
 ## Example request
 
